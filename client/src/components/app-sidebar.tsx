@@ -23,32 +23,32 @@ import logoUrl from "@assets/company logo_1763751578819.jpg";
 const menuItems = [
   {
     title: "Dashboard",
-    url: "/",
+    url: "/admin",
     icon: LayoutDashboard,
   },
   {
     title: "Products",
-    url: "/products",
+    url: "/admin/products",
     icon: Package,
   },
   {
     title: "Customers",
-    url: "/customers",
+    url: "/admin/customers",
     icon: Users,
   },
   {
     title: "Orders",
-    url: "/orders",
+    url: "/admin/orders",
     icon: ShoppingCart,
   },
   {
     title: "Content",
-    url: "/content",
+    url: "/admin/content",
     icon: FileText,
   },
   {
     title: "Settings",
-    url: "/settings",
+    url: "/admin/settings",
     icon: Settings,
   },
 ];
