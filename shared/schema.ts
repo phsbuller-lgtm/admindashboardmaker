@@ -17,6 +17,7 @@ export const products = pgTable("products", {
   stock: integer("stock").notNull().default(0),
   description: text("description"),
   imageUrl: text("image_url"),
+  features: text("features").array(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -25,7 +26,9 @@ export const customers = pgTable("customers", {
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   phone: text("phone"),
+  company: text("company"),
   address: text("address"),
+  type: text("type").notNull().default("B2C"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -44,8 +47,10 @@ export const teamMembers = pgTable("team_members", {
   name: text("name").notNull(),
   role: text("role").notNull(),
   bio: text("bio"),
+  message: text("message"),
   imageUrl: text("image_url"),
   email: text("email"),
+  displayOrder: integer("display_order").notNull().default(0),
 });
 
 export const content = pgTable("content", {
@@ -53,6 +58,24 @@ export const content = pgTable("content", {
   type: text("type").notNull(),
   title: text("title").notNull(),
   body: text("body").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const contactSubmissions = pgTable("contact_submissions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  company: text("company"),
+  message: text("message").notNull(),
+  status: text("status").notNull().default("new"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const settings = pgTable("settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(),
+  value: text("value").notNull(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
@@ -85,6 +108,16 @@ export const insertContentSchema = createInsertSchema(content).omit({
   updatedAt: true,
 });
 
+export const insertContactSubmissionSchema = createInsertSchema(contactSubmissions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSettingsSchema = createInsertSchema(settings).omit({
+  id: true,
+  updatedAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Product = typeof products.$inferSelect;
@@ -97,3 +130,7 @@ export type TeamMember = typeof teamMembers.$inferSelect;
 export type InsertTeamMember = z.infer<typeof insertTeamMemberSchema>;
 export type Content = typeof content.$inferSelect;
 export type InsertContent = z.infer<typeof insertContentSchema>;
+export type ContactSubmission = typeof contactSubmissions.$inferSelect;
+export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
+export type Settings = typeof settings.$inferSelect;
+export type InsertSettings = z.infer<typeof insertSettingsSchema>;

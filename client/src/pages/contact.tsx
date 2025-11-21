@@ -5,8 +5,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import type { InsertContactSubmission } from "@shared/schema";
 
 export default function Contact() {
+  const { toast } = useToast();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -15,9 +20,20 @@ export default function Contact() {
     message: ""
   });
 
+  const submitMutation = useMutation({
+    mutationFn: (data: InsertContactSubmission) => apiRequest("/api/contact", "POST", data),
+    onSuccess: () => {
+      toast({ title: "Message sent successfully!", description: "We'll get back to you soon." });
+      setFormData({ name: "", email: "", phone: "", company: "", message: "" });
+    },
+    onError: () => {
+      toast({ title: "Failed to send message", description: "Please try again later.", variant: "destructive" });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
+    submitMutation.mutate(formData);
   };
 
   return (
@@ -126,8 +142,8 @@ export default function Contact() {
                       data-testid="textarea-message"
                     />
                   </div>
-                  <Button type="submit" className="w-full" data-testid="button-submit">
-                    Send Message
+                  <Button type="submit" className="w-full" disabled={submitMutation.isPending} data-testid="button-submit">
+                    {submitMutation.isPending ? "Sending..." : "Send Message"}
                   </Button>
                 </form>
               </CardContent>
