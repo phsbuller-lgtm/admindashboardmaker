@@ -76,7 +76,7 @@ export default function About() {
             <h2 className="text-3xl font-semibold mb-6 text-center">The Legacy of Khewra</h2>
             <div className="max-w-4xl mx-auto space-y-4 text-muted-foreground">
               <p>
-                Formed over 500 million years ago, the Khewra Salt Mines are a living heritage of the earth. These ancient crystals preserve the memory of oceans that once covered the Indian subcontinent.
+                Formed long ago, the Khewra Salt Mines are a living heritage of the earth. These ancient crystals preserve the memory of oceans that once covered the Indian subcontinent.
               </p>
               <p>
                 Untouched deep within the Himalayan range, this salt remains one of the oldest and purest minerals known to humanity. Himalayan Pink Salt is not just a product — it is history, identity, purity, and Pakistan's pride.

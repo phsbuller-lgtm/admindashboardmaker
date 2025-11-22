@@ -24,7 +24,7 @@ export default function Home() {
             Khewra's Pure Gift to the World
           </h1>
           <p className="text-xl md:text-2xl mb-8 text-gray-200">
-            500 million years of natural heritage, bringing wellness and healing to the world
+            Ancient natural heritage, bringing wellness and healing to the world
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
             <Button asChild size="lg" className="bg-primary text-primary-foreground border border-primary-border" data-testid="button-explore-products">
