@@ -6,7 +6,7 @@
 - **Client**: Dr Abdul PHS LLC USA
 - **Project**: Complete International Business Website + Admin Dashboard
 - **Status**: Built, Tested, Ready for Publication
-- **Tech Stack**: React + Express + PostgreSQL
+- **Tech Stack**: React + Express + PostgreSQL (Drizzle ORM)
 - **Design**: Material Design + Linear-inspired Aesthetics
 - **Branding**: Earthy brown colors (Hue 24) matching company logo
 
@@ -34,11 +34,13 @@
 
 ### 🗄️ DATABASE
 - **PostgreSQL** with Neon backend (Replit built-in)
+- **ORM**: Drizzle ORM for type-safe database queries
 - **Pre-seeded Data**:
   - 7 Himalayan salt products (edible, lamps, cooking, spa, wellness)
   - 6 team members with leadership profiles
   - 3 sample customers (B2B & B2C)
   - 7 company settings
+- **Database Management**: Use `npm run db:push` to sync schema changes
 
 ### 🔌 API ENDPOINTS (20+)
 **Products**: GET, POST, PATCH, DELETE
@@ -68,9 +70,10 @@
 - **State Management**: TanStack Query v5
 - **Forms**: React Hook Form + Zod validation
 - **Styling**: Tailwind CSS + shadcn components
-- **Backend**: Express.js
-- **Database**: PostgreSQL
-- **ORM**: Drizzle ORM
+- **Backend**: Express.js + Node.js
+- **Database**: PostgreSQL (Neon)
+- **ORM**: Drizzle ORM (type-safe queries)
+- **Validation**: Zod schemas
 - **Authentication**: Replit Auth integration (configured)
 
 ---
