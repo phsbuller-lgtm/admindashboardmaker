@@ -1,44 +1,101 @@
 import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, Edit, Trash2 } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-
-// TODO: remove mock data
-const mockCustomers = [
-  { id: "1", name: "Ahmad Khan", email: "ahmad.khan@email.com", phone: "+1 (555) 123-4567", orders: 12, totalSpent: "$2,450" },
-  { id: "2", name: "Sarah Ahmed", email: "sarah.ahmed@email.com", phone: "+1 (555) 234-5678", orders: 8, totalSpent: "$1,820" },
-  { id: "3", name: "John Smith", email: "john.smith@email.com", phone: "+1 (555) 345-6789", orders: 15, totalSpent: "$3,250" },
-  { id: "4", name: "Maria Garcia", email: "maria.garcia@email.com", phone: "+1 (555) 456-7890", orders: 5, totalSpent: "$980" },
-  { id: "5", name: "David Chen", email: "david.chen@email.com", phone: "+1 (555) 567-8901", orders: 20, totalSpent: "$4,100" },
-];
+import { Plus, Search, Edit, Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import type { Customer, InsertCustomer } from "@shared/schema";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Customers() {
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [customers] = useState(mockCustomers);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  const [formData, setFormData] = useState<Partial<InsertCustomer>>({
+    name: "",
+    email: "",
+    phone: "",
+    company: "",
+    address: "",
+    type: "B2C"
+  });
 
-  const filteredCustomers = customers.filter((customer) =>
-    customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    customer.email.toLowerCase().includes(searchTerm.toLowerCase())
+  const { data: customers = [], isLoading } = useQuery<Customer[]>({
+    queryKey: ["/api/customers"],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data: InsertCustomer) => apiRequest("/api/customers", "POST", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
+      setIsAddDialogOpen(false);
+      resetForm();
+      toast({ title: "Customer added successfully" });
+    },
+    onError: () => toast({ title: "Failed to add customer", variant: "destructive" }),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<InsertCustomer> }) =>
+      apiRequest(`/api/customers/${id}`, "PATCH", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
+      setIsEditDialogOpen(false);
+      resetForm();
+      toast({ title: "Customer updated successfully" });
+    },
+    onError: () => toast({ title: "Failed to update customer", variant: "destructive" }),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiRequest(`/api/customers/${id}`, "DELETE"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
+      toast({ title: "Customer deleted successfully" });
+    },
+    onError: () => toast({ title: "Failed to delete customer", variant: "destructive" }),
+  });
+
+  const resetForm = () => {
+    setFormData({ name: "", email: "", phone: "", company: "", address: "", type: "B2C" });
+    setSelectedCustomer(null);
+  };
+
+  const handleAdd = () => {
+    resetForm();
+    setIsAddDialogOpen(true);
+  };
+
+  const handleEdit = (customer: Customer) => {
+    setSelectedCustomer(customer);
+    setFormData(customer);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleDelete = (id: string) => {
+    if (confirm("Are you sure?")) deleteMutation.mutate(id);
+  };
+
+  const handleSubmit = () => {
+    if (selectedCustomer) {
+      updateMutation.mutate({ id: selectedCustomer.id, data: formData as InsertCustomer });
+    } else {
+      createMutation.mutate(formData as InsertCustomer);
+    }
+  };
+
+  const filteredCustomers = customers.filter((c) =>
+    c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    c.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -48,9 +105,8 @@ export default function Customers() {
           <h1 className="text-2xl font-semibold" data-testid="text-page-title">Customers</h1>
           <p className="text-sm text-muted-foreground">Manage your customer database</p>
         </div>
-        <Button onClick={() => setIsAddDialogOpen(true)} data-testid="button-add-customer">
-          <Plus className="h-4 w-4 mr-2" />
-          Add Customer
+        <Button onClick={handleAdd} data-testid="button-add-customer">
+          <Plus className="h-4 w-4 mr-2" /> Add Customer
         </Button>
       </div>
 
@@ -69,83 +125,125 @@ export default function Customers() {
             </div>
           </div>
 
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Orders</TableHead>
-                <TableHead>Total Spent</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredCustomers.map((customer) => (
-                <TableRow key={customer.id} data-testid={`row-customer-${customer.id}`}>
-                  <TableCell className="font-medium">{customer.name}</TableCell>
-                  <TableCell className="text-muted-foreground">{customer.email}</TableCell>
-                  <TableCell className="text-muted-foreground">{customer.phone}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{customer.orders} orders</Badge>
-                  </TableCell>
-                  <TableCell className="font-medium">{customer.totalSpent}</TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => console.log("Edit customer", customer.id)}
-                        data-testid={`button-edit-${customer.id}`}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => console.log("Delete customer", customer.id)}
-                        data-testid={`button-delete-${customer.id}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
+          {isLoading ? (
+            <div className="space-y-4">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredCustomers.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center text-muted-foreground">
+                      No customers found
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredCustomers.map((c) => (
+                    <TableRow key={c.id} data-testid={`row-customer-${c.id}`}>
+                      <TableCell className="font-medium">{c.name}</TableCell>
+                      <TableCell>{c.email}</TableCell>
+                      <TableCell>{c.phone}</TableCell>
+                      <TableCell><Badge variant="secondary">{c.type}</Badge></TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button size="icon" variant="ghost" onClick={() => handleEdit(c)}>
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button size="icon" variant="ghost" onClick={() => handleDelete(c.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
 
-      <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-        <DialogContent data-testid="dialog-add-customer">
+      <Dialog open={isAddDialogOpen || isEditDialogOpen} onOpenChange={(open) => {
+        if (!open) { setIsAddDialogOpen(false); setIsEditDialogOpen(false); resetForm(); }
+      }}>
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Add New Customer</DialogTitle>
-            <DialogDescription>Add a new customer to your database</DialogDescription>
+            <DialogTitle>{selectedCustomer ? "Edit Customer" : "Add New Customer"}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="customer-name">Full Name</Label>
-              <Input id="customer-name" placeholder="John Doe" data-testid="input-customer-name" />
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="name">Name *</Label>
+              <Input
+                id="name"
+                value={formData.name || ""}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                data-testid="input-name"
+              />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="customer-email">Email</Label>
-              <Input id="customer-email" type="email" placeholder="john@example.com" data-testid="input-customer-email" />
+            <div className="grid gap-2">
+              <Label htmlFor="email">Email *</Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email || ""}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                data-testid="input-email"
+              />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="customer-phone">Phone</Label>
-              <Input id="customer-phone" type="tel" placeholder="+1 (555) 123-4567" data-testid="input-customer-phone" />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="phone">Phone</Label>
+                <Input
+                  id="phone"
+                  value={formData.phone || ""}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  data-testid="input-phone"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="type">Type</Label>
+                <Select value={formData.type || "B2C"} onValueChange={(value) => setFormData({ ...formData, type: value as "B2B" | "B2C" })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="B2B">B2B</SelectItem>
+                    <SelectItem value="B2C">B2C</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="company">Company</Label>
+              <Input
+                id="company"
+                value={formData.company || ""}
+                onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                data-testid="input-company"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="address">Address</Label>
+              <Input
+                id="address"
+                value={formData.address || ""}
+                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                data-testid="input-address"
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsAddDialogOpen(false)} data-testid="button-cancel">
+            <Button variant="outline" onClick={() => { setIsAddDialogOpen(false); setIsEditDialogOpen(false); resetForm(); }}>
               Cancel
             </Button>
-            <Button onClick={() => {
-              console.log("Customer added");
-              setIsAddDialogOpen(false);
-            }} data-testid="button-save-customer">
-              Add Customer
+            <Button onClick={handleSubmit} disabled={createMutation.isPending || updateMutation.isPending}>
+              {createMutation.isPending || updateMutation.isPending ? "Saving..." : "Save"}
             </Button>
           </DialogFooter>
         </DialogContent>

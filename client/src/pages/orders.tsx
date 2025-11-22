@@ -1,46 +1,40 @@
 import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Eye } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
-// TODO: remove mock data
-const mockOrders = [
-  { id: "#ORD-001", customer: "Ahmad Khan", products: "Pink Salt Lamp x2", total: "$90.00", status: "completed", date: "2024-01-15" },
-  { id: "#ORD-002", customer: "Sarah Ahmed", products: "Edible Salt 1kg", total: "$12.50", status: "pending", date: "2024-01-16" },
-  { id: "#ORD-003", customer: "John Smith", products: "Cooking Block, Bath Crystals", total: "$63.00", status: "completed", date: "2024-01-16" },
-  { id: "#ORD-004", customer: "Maria Garcia", products: "Bath Crystals x3", total: "$84.00", status: "processing", date: "2024-01-17" },
-  { id: "#ORD-005", customer: "David Chen", products: "Salt Lamp Set", total: "$120.00", status: "completed", date: "2024-01-17" },
-  { id: "#ORD-006", customer: "Lisa Wong", products: "Edible Salt 5kg", total: "$45.00", status: "shipped", date: "2024-01-18" },
-  { id: "#ORD-007", customer: "Ahmed Ali", products: "Cooking Block x2", total: "$70.00", status: "pending", date: "2024-01-18" },
-];
+import { Label } from "@/components/ui/label";
+import { Search } from "lucide-react";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import type { Order } from "@shared/schema";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Orders() {
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [orders] = useState(mockOrders);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [newStatus, setNewStatus] = useState("");
 
-  const filteredOrders = orders.filter((order) => {
-    const matchesSearch = order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customer.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || order.status === statusFilter;
-    return matchesSearch && matchesStatus;
+  const { data: orders = [], isLoading } = useQuery<Order[]>({
+    queryKey: ["/api/orders"],
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      apiRequest(`/api/orders/${id}`, "PATCH", { status }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+      setIsDialogOpen(false);
+      toast({ title: "Order updated successfully" });
+    },
+    onError: () => toast({ title: "Failed to update order", variant: "destructive" }),
   });
 
   const getStatusVariant = (status: string) => {
@@ -53,6 +47,25 @@ export default function Orders() {
     }
   };
 
+  const handleEditStatus = (order: Order) => {
+    setSelectedOrder(order);
+    setNewStatus(order.status);
+    setIsDialogOpen(true);
+  };
+
+  const handleUpdateStatus = () => {
+    if (selectedOrder) {
+      updateMutation.mutate({ id: selectedOrder.id, status: newStatus });
+    }
+  };
+
+  const filteredOrders = orders.filter((order) => {
+    const matchesSearch = order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.customerName.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === "all" || order.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
   return (
     <div className="space-y-6">
       <div>
@@ -62,8 +75,8 @@ export default function Orders() {
 
       <Card>
         <CardContent className="p-6">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="relative flex-1">
+          <div className="flex items-center gap-4 mb-6 flex-wrap">
+            <div className="relative flex-1 min-w-64">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search orders..."
@@ -74,11 +87,9 @@ export default function Orders() {
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[180px]" data-testid="select-status-filter">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
+              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="all">All Statuses</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
                 <SelectItem value="processing">Processing</SelectItem>
                 <SelectItem value="shipped">Shipped</SelectItem>
@@ -87,47 +98,88 @@ export default function Orders() {
             </Select>
           </div>
 
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Order ID</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Products</TableHead>
-                <TableHead>Total</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredOrders.map((order) => (
-                <TableRow key={order.id} data-testid={`row-order-${order.id}`}>
-                  <TableCell className="font-medium">{order.id}</TableCell>
-                  <TableCell>{order.customer}</TableCell>
-                  <TableCell className="text-muted-foreground">{order.products}</TableCell>
-                  <TableCell className="font-medium">{order.total}</TableCell>
-                  <TableCell>
-                    <Badge variant={getStatusVariant(order.status)} data-testid={`badge-status-${order.id}`}>
-                      {order.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{order.date}</TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => console.log("View order", order.id)}
-                      data-testid={`button-view-${order.id}`}
-                    >
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                  </TableCell>
+          {isLoading ? (
+            <div className="space-y-4">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Order ID</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Products</TableHead>
+                  <TableHead>Total</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredOrders.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center text-muted-foreground">
+                      No orders found
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredOrders.map((order) => (
+                    <TableRow key={order.id} data-testid={`row-order-${order.id}`}>
+                      <TableCell className="font-mono">{order.id}</TableCell>
+                      <TableCell>{order.customerName}</TableCell>
+                      <TableCell className="max-w-xs truncate">{order.products}</TableCell>
+                      <TableCell className="font-medium">${order.total}</TableCell>
+                      <TableCell><Badge variant={getStatusVariant(order.status)}>{order.status}</Badge></TableCell>
+                      <TableCell className="text-right">
+                        <Button size="sm" variant="outline" onClick={() => handleEditStatus(order)}>
+                          Edit Status
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Update Order Status</DialogTitle>
+          </DialogHeader>
+          {selectedOrder && (
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label>Order ID</Label>
+                <p className="text-sm font-mono">{selectedOrder.id}</p>
+              </div>
+              <div className="grid gap-2">
+                <Label>Current Status</Label>
+                <Badge>{selectedOrder.status}</Badge>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="status">New Status</Label>
+                <Select value={newStatus} onValueChange={setNewStatus}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="processing">Processing</SelectItem>
+                    <SelectItem value="shipped">Shipped</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleUpdateStatus} disabled={updateMutation.isPending}>
+              {updateMutation.isPending ? "Updating..." : "Update"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
