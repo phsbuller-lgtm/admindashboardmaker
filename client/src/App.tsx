@@ -15,6 +15,7 @@ import About from "@/pages/about";
 import Team from "@/pages/team";
 import PublicProducts from "@/pages/public-products";
 import Halotherapy from "@/pages/halotherapy";
+import PMDCPartnership from "@/pages/pmdc-partnership";
 import Contact from "@/pages/contact";
 
 // Admin Pages
@@ -38,6 +39,7 @@ function PublicRouter() {
           <Route path="/team" component={Team} />
           <Route path="/products" component={PublicProducts} />
           <Route path="/halotherapy" component={Halotherapy} />
+          <Route path="/pmdc-partnership" component={PMDCPartnership} />
           <Route path="/contact" component={Contact} />
           <Route component={NotFound} />
         </Switch>

@@ -18,6 +18,7 @@ const navItems = [
   { label: "Team", path: "/team" },
   { label: "Products", path: "/products" },
   { label: "Halotherapy", path: "/halotherapy" },
+  { label: "PMDC Partnership", path: "/pmdc-partnership" },
   { label: "Contact", path: "/contact" },
 ];
 

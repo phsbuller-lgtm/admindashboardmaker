@@ -2,13 +2,36 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Mountain, Shield, Globe, Award, Users, ArrowRight } from "lucide-react";
+import heroVideo from "@assets/generated_videos/khewra_mine_heritage_entrance.mp4";
+import teamAtMineEntrance from "@assets/Screenshot 2025-11-05 181022_1763870717136.jpg";
+import saltCaveIlluminated from "@assets/Screenshot 2025-11-05 165618_1763870588888.jpg";
+import touristsInMine from "@assets/Screenshot 2025-11-05 165405_1763870617252.jpg";
+import saltLibrary from "@assets/Screenshot 2025-11-05 164436_1763870647669.png";
+import saltCaveWalkway from "@assets/Screenshot 2025-11-05 164551_1763870662819.png";
+import drAbdulInMine from "@assets/Screenshot 2025-11-05 165737_1763870806848.jpg";
+import saltFormations from "@assets/Screenshot 2025-11-05 183331_1763870849727.jpg";
+import drAbdulWithWorkers from "@assets/DSC_9587_1763870901531.jpg";
+import saltChunksCloseup from "@assets/Screenshot 2025-11-05 192338_1763870967925.jpg";
+import workerWithSaltBoulder from "@assets/Screenshot 2025-11-05 180334_1763871054382.jpg";
+import workerCraftingSalt from "@assets/Screenshot 2025-11-05 190343_1763871199434.jpg";
 
 export default function PMDCPartnership() {
   return (
     <div className="space-y-0">
-      {/* Hero Section - Placeholder for user's photos/videos */}
-      <section className="relative h-[600px] flex items-center justify-center overflow-hidden bg-gradient-to-br from-[hsl(24,45%,25%)] to-[hsl(24,35%,15%)]">
-        <div className="absolute inset-0 bg-black/40" />
+      {/* Hero Section with Video */}
+      <section className="relative h-[600px] flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0">
+          <video
+            src={heroVideo}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover"
+            data-testid="video-hero"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/40" />
+        </div>
         <div className="relative z-10 max-w-4xl mx-auto px-6 text-center text-white">
           <Badge className="mb-4 bg-white/20 text-white border-white/30" data-testid="badge-partnership">
             Strategic Partnership
@@ -20,12 +43,11 @@ export default function PMDCPartnership() {
             A Legacy Partnership Bringing Khewra's 500-Million-Year Heritage to the World
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
-            <Button size="lg" variant="default" className="bg-white text-[hsl(24,45%,25%)] hover:bg-white/90" data-testid="button-learn-more">
+            <Button size="lg" variant="default" className="bg-white text-[hsl(24,45%,25%)]" data-testid="button-learn-more">
               Learn More <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </div>
         </div>
-        {/* Note: User will provide hero image/video to replace this gradient background */}
       </section>
 
       {/* Partnership Overview */}
@@ -35,11 +57,22 @@ export default function PMDCPartnership() {
             <h2 className="text-4xl md:text-5xl font-bold mb-6" data-testid="text-partnership-heading">
               The Strategic Alliance
             </h2>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-12">
               Dr Abdul PHS LLC USA, in partnership with the Pakistan Mineral Development Corporation (PMDC), 
               is committed to ethical trade, sustainability, and ensuring that the benefits of Khewra's natural 
               treasure reach the miners, workers, and communities of Pakistan.
             </p>
+            <div className="max-w-5xl mx-auto mb-16">
+              <img
+                src={teamAtMineEntrance}
+                alt="Dr Abdul PHS team at Khewra Salt Mines entrance"
+                className="w-full rounded-lg shadow-2xl"
+                data-testid="img-team-at-mine"
+              />
+              <p className="text-sm text-muted-foreground mt-4 italic">
+                Dr Abdul PHS team at the historic Khewra Salt Mines entrance - "Pure from Khewra, Trusted Worldwide"
+              </p>
+            </div>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
@@ -85,7 +118,7 @@ export default function PMDCPartnership() {
       {/* Khewra Mine History */}
       <section className="py-20 px-6 bg-card">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="grid lg:grid-cols-2 gap-12 items-center mb-16">
             <div>
               <Badge className="mb-4" data-testid="badge-heritage">Ancient Heritage</Badge>
               <h2 className="text-4xl md:text-5xl font-bold mb-6" data-testid="text-history-heading">
@@ -107,7 +140,6 @@ export default function PMDCPartnership() {
                   resource, attracting thousands of visitors annually who witness this geological marvel firsthand.
                 </p>
               </div>
-              {/* Note: User will provide historical photos of Khewra mines here */}
             </div>
             <div className="bg-gradient-to-br from-primary/20 to-primary/5 rounded-lg p-8 lg:p-12">
               <div className="space-y-8">
@@ -141,6 +173,46 @@ export default function PMDCPartnership() {
               </div>
             </div>
           </div>
+
+          {/* Salt Cave Photo Gallery */}
+          <div className="grid md:grid-cols-2 gap-8">
+            <div>
+              <img
+                src={saltCaveIlluminated}
+                alt="Illuminated salt cave at Khewra"
+                className="w-full h-[400px] object-cover rounded-lg shadow-lg"
+                data-testid="img-salt-cave-illuminated"
+              />
+              <p className="text-sm text-muted-foreground mt-3 italic">Ancient salt formations illuminated with dramatic blue and purple lighting</p>
+            </div>
+            <div>
+              <img
+                src={saltLibrary}
+                alt="PMDC Salt Library at Khewra"
+                className="w-full h-[400px] object-cover rounded-lg shadow-lg"
+                data-testid="img-salt-library"
+              />
+              <p className="text-sm text-muted-foreground mt-3 italic">PMDC Salt Library - "Salt Is Born Of The Purest Of Parents: The Sun And The Sea"</p>
+            </div>
+            <div>
+              <img
+                src={saltCaveWalkway}
+                alt="Salt cave walkway"
+                className="w-full h-[400px] object-cover rounded-lg shadow-lg"
+                data-testid="img-salt-cave-walkway"
+              />
+              <p className="text-sm text-muted-foreground mt-3 italic">Illuminated walkways through spectacular salt formations</p>
+            </div>
+            <div>
+              <img
+                src={saltFormations}
+                alt="Beautiful salt formations"
+                className="w-full h-[400px] object-cover rounded-lg shadow-lg"
+                data-testid="img-salt-formations"
+              />
+              <p className="text-sm text-muted-foreground mt-3 italic">Natural salt crystal formations glowing with warm amber light</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -158,7 +230,18 @@ export default function PMDCPartnership() {
             </p>
           </div>
 
-          {/* Note: User will provide MoU signing photos/ceremony videos here */}
+          {/* Dr Abdul in Mine Photo */}
+          <div className="max-w-4xl mx-auto mb-16">
+            <img
+              src={drAbdulInMine}
+              alt="Dr Abdul Rasheed inside Khewra Salt Mines"
+              className="w-full rounded-lg shadow-2xl"
+              data-testid="img-dr-abdul-in-mine"
+            />
+            <p className="text-sm text-muted-foreground mt-4 italic text-center">
+              Dr Abdul Rasheed (Founder & CEO) touring the Khewra Salt Mines with international partners
+            </p>
+          </div>
           
           <div className="grid md:grid-cols-2 gap-8 mb-12">
             <Card data-testid="card-pmdc-role">
@@ -337,6 +420,50 @@ export default function PMDCPartnership() {
               </CardContent>
             </Card>
           </div>
+
+          {/* Worker and Community Photos */}
+          <div className="grid md:grid-cols-3 gap-8 mt-16">
+            <div>
+              <img
+                src={saltChunksCloseup}
+                alt="Natural Himalayan pink salt chunks"
+                className="w-full h-[300px] object-cover rounded-lg shadow-lg"
+                data-testid="img-salt-chunks"
+              />
+              <p className="text-sm text-muted-foreground mt-3 italic">Pure Himalayan pink salt crystals - unrefined and natural</p>
+            </div>
+            <div>
+              <img
+                src={workerWithSaltBoulder}
+                alt="Worker carrying large salt boulder"
+                className="w-full h-[300px] object-cover rounded-lg shadow-lg"
+                data-testid="img-worker-with-boulder"
+              />
+              <p className="text-sm text-muted-foreground mt-3 italic">Workers harvesting massive salt boulders from Khewra mines</p>
+            </div>
+            <div>
+              <img
+                src={workerCraftingSalt}
+                alt="Worker crafting salt products"
+                className="w-full h-[300px] object-cover rounded-lg shadow-lg"
+                data-testid="img-worker-crafting"
+              />
+              <p className="text-sm text-muted-foreground mt-3 italic">Artisan crafting authentic PHS salt products at Khewra</p>
+            </div>
+          </div>
+
+          {/* Dr Abdul with Workers - Community Impact */}
+          <div className="max-w-4xl mx-auto mt-16">
+            <img
+              src={drAbdulWithWorkers}
+              alt="Dr Abdul with Khewra mine workers and community"
+              className="w-full rounded-lg shadow-2xl"
+              data-testid="img-dr-abdul-with-workers"
+            />
+            <p className="text-sm text-muted-foreground mt-4 italic text-center">
+              Dr Abdul PHS USA supporting local mining communities and workers at Khewra - Building a legacy economy that benefits Pakistan's people
+            </p>
+          </div>
         </div>
       </section>
 
@@ -345,15 +472,15 @@ export default function PMDCPartnership() {
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="order-2 lg:order-1">
-              {/* Note: User will provide Khewra mine tour photos/videos here */}
-              <div className="bg-gradient-to-br from-primary/20 to-primary/5 rounded-lg p-12 text-center">
-                <Mountain className="h-24 w-24 text-primary mx-auto mb-6" />
-                <h3 className="text-3xl font-bold mb-4">Experience Khewra</h3>
-                <p className="text-lg text-muted-foreground">
-                  User photos and videos of actual mine tours will be displayed here to showcase 
-                  the authentic Khewra experience
-                </p>
-              </div>
+              <img
+                src={touristsInMine}
+                alt="International tourists experiencing Khewra Salt Mines"
+                className="w-full rounded-lg shadow-2xl"
+                data-testid="img-tourists-in-mine"
+              />
+              <p className="text-sm text-muted-foreground mt-4 italic">
+                International visitors experiencing the natural halotherapy atmosphere deep inside Khewra Salt Mines
+              </p>
             </div>
             <div className="order-1 lg:order-2">
               <Badge className="mb-4" data-testid="badge-tours">Visitor Experience</Badge>
