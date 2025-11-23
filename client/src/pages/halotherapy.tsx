@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { useState } from "react";
 import wellnessImage from "@assets/generated_images/halotherapy_wellness_center_interior.png";
 import saltCrystalsUrl from "@assets/generated_images/pink_salt_crystals_closeup.png";
+import halotherapyRoomImage from "@assets/generated_images/modern_halotherapy_salt_room_interior.png";
 import video1 from "@assets/1 Khewra Halotherapy Centre_1763868143421.mp4";
 import video2 from "@assets/2_1763868158679.mp4";
 import video3 from "@assets/3_1763868169005.mp4";
@@ -54,9 +55,10 @@ export default function Halotherapy() {
             </div>
             <div>
               <img
-                src={saltCrystalsUrl}
-                alt="Himalayan Salt Crystals"
-                className="rounded-lg w-full h-auto"
+                src={halotherapyRoomImage}
+                alt="Modern Halotherapy Salt Room"
+                className="rounded-lg w-full h-auto shadow-lg"
+                data-testid="img-halotherapy-room"
               />
             </div>
           </div>
