@@ -83,7 +83,8 @@ export default function Halotherapy() {
                 autoPlay
                 playsInline
                 className="w-full h-full"
-                data-testid={`video-player-${activeVideo}`}
+                data-testid="video-gallery-player"
+                data-active-index={activeVideo}
               >
                 <source src={videos[activeVideo].src} type="video/mp4" />
                 Your browser does not support the video tag.
