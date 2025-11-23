@@ -1,10 +1,21 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+import { useState } from "react";
 import wellnessImage from "@assets/generated_images/halotherapy_wellness_center_interior.png";
 import saltCrystalsUrl from "@assets/generated_images/pink_salt_crystals_closeup.png";
+import video1 from "@assets/1 Khewra Halotherapy Centre_1763868143421.mp4";
+import video2 from "@assets/2_1763868158679.mp4";
+import video3 from "@assets/3_1763868169005.mp4";
 
 export default function Halotherapy() {
+  const [activeVideo, setActiveVideo] = useState(0);
+  const videos = [
+    { src: video1, title: "Khewra Halotherapy Centre Tour" },
+    { src: video2, title: "Salt Therapy Room Experience" },
+    { src: video3, title: "Wellness Center Facilities" }
+  ];
+
   return (
     <div className="space-y-0">
       {/* Hero Section */}
@@ -47,6 +58,82 @@ export default function Halotherapy() {
                 className="rounded-lg w-full h-auto"
               />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Video Gallery Section */}
+      <section className="py-20 px-6 bg-muted/30">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-semibold mb-4">Experience Our Wellness Center</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Take a virtual tour of the Khewra Halotherapy Centre and discover the authentic salt therapy experience
+            </p>
+          </div>
+
+          {/* Main Video Display */}
+          <div className="mb-8">
+            <div className="relative aspect-video rounded-lg overflow-hidden bg-black">
+              <video
+                key={activeVideo}
+                controls
+                muted
+                autoPlay
+                playsInline
+                className="w-full h-full"
+                data-testid={`video-player-${activeVideo}`}
+              >
+                <source src={videos[activeVideo].src} type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            </div>
+            <div className="mt-4 text-center">
+              <h3 className="text-xl font-semibold" data-testid="text-video-title">
+                {videos[activeVideo].title}
+              </h3>
+            </div>
+          </div>
+
+          {/* Video Thumbnails */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {videos.map((video, index) => (
+              <button
+                key={index}
+                onClick={() => setActiveVideo(index)}
+                className={`relative aspect-video rounded-lg overflow-hidden transition-all ${
+                  activeVideo === index
+                    ? 'ring-4 ring-primary scale-105'
+                    : 'opacity-70 hover:opacity-100 hover:scale-105'
+                }`}
+                data-testid={`button-video-${index}`}
+              >
+                <video
+                  src={video.src}
+                  className="w-full h-full object-cover"
+                  muted
+                  preload="metadata"
+                />
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                  <div className="h-12 w-12 rounded-full bg-white/90 flex items-center justify-center">
+                    <svg
+                      className="h-6 w-6 text-primary ml-1"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </div>
+                </div>
+                {activeVideo !== index && (
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3">
+                    <p className="text-white text-sm font-medium truncate">
+                      {video.title}
+                    </p>
+                  </div>
+                )}
+              </button>
+            ))}
           </div>
         </div>
       </section>
