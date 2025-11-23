@@ -7,6 +7,7 @@ import saltCrystalsUrl from "@assets/generated_images/pink_salt_crystals_closeup
 import video1 from "@assets/1 Khewra Halotherapy Centre_1763868143421.mp4";
 import video2 from "@assets/2_1763868158679.mp4";
 import video3 from "@assets/3_1763868169005.mp4";
+import sfCenterVideo from "@assets/generated_videos/san_francisco_halotherapy_wellness_center.mp4";
 
 export default function Halotherapy() {
   const [activeVideo, setActiveVideo] = useState(0);
@@ -196,11 +197,17 @@ export default function Halotherapy() {
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
-              <img
-                src={wellnessImage}
-                alt="San Francisco Halotherapy Center"
-                className="rounded-lg w-full h-auto"
-              />
+              <div className="relative aspect-video rounded-lg overflow-hidden bg-black shadow-2xl">
+                <video
+                  src={sfCenterVideo}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover"
+                  data-testid="video-sf-center"
+                />
+              </div>
             </div>
             <div>
               <h2 className="text-3xl font-semibold mb-6">San Francisco Flagship Center</h2>
