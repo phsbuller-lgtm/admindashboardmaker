@@ -134,7 +134,8 @@ export default function PublicProducts() {
               {products?.map((product) => {
                 const imageUrl = product.imageUrl || defaultImages[product.category] || saltJarUrl;
                 const features = product.features || [];
-                const inStock = product.stock > 0;
+                // Stock is a number from API, ensure it's treated as such
+                const inStock = (product.stock || 0) > 0;
 
                 return (
                   <Card key={product.id} className="overflow-hidden" data-testid={`card-product-${product.id}`}>
