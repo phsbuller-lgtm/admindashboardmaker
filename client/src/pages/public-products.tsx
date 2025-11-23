@@ -62,7 +62,7 @@ const services = [
 ];
 
 export default function PublicProducts() {
-  const { sessionId } = useAuth();
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -95,6 +95,15 @@ export default function PublicProducts() {
   });
 
   const handleAddToCart = (productId: string) => {
+    if (!user) {
+      toast({
+        title: 'Login required',
+        description: 'Please log in to add items to your cart.',
+        variant: 'destructive',
+      });
+      setLocation('/auth');
+      return;
+    }
     addToCartMutation.mutate(productId);
   };
 

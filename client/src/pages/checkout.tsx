@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLocation } from 'wouter';
@@ -32,7 +32,18 @@ export default function CheckoutPage() {
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
 
-  const { data, isLoading} = useQuery({
+  useEffect(() => {
+    if (!user) {
+      toast({
+        title: 'Login required',
+        description: 'Please log in to checkout.',
+        variant: 'destructive',
+      });
+      setLocation('/auth');
+    }
+  }, [user, setLocation, toast]);
+
+  const { data, isLoading } = useQuery({
     queryKey: ['/api/cart'],
     enabled: !!user,
   });

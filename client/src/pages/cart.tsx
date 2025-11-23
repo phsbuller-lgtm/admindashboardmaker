@@ -38,8 +38,20 @@ export default function CartPage() {
   const { toast } = useToast();
   const [cartId, setCartId] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!user) {
+      toast({
+        title: 'Login required',
+        description: 'Please log in to view your cart.',
+        variant: 'destructive',
+      });
+      setLocation('/auth');
+    }
+  }, [user, setLocation, toast]);
+
   const { data, isLoading } = useQuery({
     queryKey: ['/api/cart'],
+    enabled: !!user,
   });
 
   useEffect(() => {

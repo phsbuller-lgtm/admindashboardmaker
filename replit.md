@@ -157,7 +157,10 @@
 - ✅ HTTPS enabled by default
 - ✅ SQL injection protection (via Drizzle ORM)
 - ✅ CORS configured
-- ✅ Session management ready
+- ✅ Session-based authentication (requireAuth middleware)
+- ✅ All cart operations require login (no guest carts)
+- ✅ Admin routes protected with requireAdmin middleware
+- ✅ Simplified security model (authentication required for shopping)
 
 ---
 
@@ -170,10 +173,11 @@
 ---
 
 ## 🎯 USER ACCESS
-- **Public Users**: Visit https://drabdulphs.com
-- **Admin Users**: Visit https://drabdulphs.com/admin
-- **Dashboard**: Full product/customer/order management
-- **No login required** for initial setup (ready for auth integration)
+- **Public Users**: Browse products at https://drabdulphs.com (login required to purchase)
+- **Customers**: Register/login to add items to cart and checkout
+- **Admin Users**: Access dashboard at https://drabdulphs.com/admin
+- **Dashboard**: Full product/customer/order management (admin only)
+- **E-Commerce**: Complete authenticated shopping experience with cart and checkout
 
 ---
 

@@ -505,46 +505,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ id: user.id, username: user.username, email: user.email, isAdmin: user.isAdmin });
   });
 
-  // Session endpoint for anonymous users
-  app.post("/api/session", async (req, res) => {
+  // Cart Routes (Authentication Required)
+  app.get("/api/cart", requireAuth, async (req, res) => {
     try {
-      const session = await storage.createSession({
-        userId: null,
-        expiresAt: getSessionExpiration(),
-      });
-      res.json({ sessionId: session.id });
-    } catch (error) {
-      res.status(500).json({ error: "Failed to create session" });
-    }
-  });
+      const user = (req as any).user;
 
-  // Cart Routes
-  app.get("/api/cart", async (req, res) => {
-    try {
-      const sessionId = req.headers.authorization?.replace('Bearer ', '');
-      
-      if (!sessionId) {
-        return res.status(401).json({ error: "Session required. Please create a session first." });
-      }
-
-      const session = await storage.getSession(sessionId);
-      
-      if (!session || session.expiresAt <= new Date()) {
-        return res.status(401).json({ error: "Invalid or expired session. Please create a new session." });
-      }
-
-      let cart;
-      if (session.userId) {
-        cart = await storage.getCartByUserId(session.userId);
-      } else {
-        cart = await storage.getCartBySessionId(session.id);
-      }
+      let cart = await storage.getCartByUserId(user.id);
 
       if (!cart) {
-        cart = await storage.createCart({ 
-          sessionId: session.userId ? null : session.id,
-          userId: session.userId 
-        });
+        cart = await storage.createCart({ userId: user.id, sessionId: null });
       }
 
       const items = await storage.getCartItems(cart.id);
@@ -562,14 +531,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/cart/items", async (req, res) => {
+  app.post("/api/cart/items", requireAuth, async (req, res) => {
     try {
       const { productId, quantity } = req.body;
-      const sessionId = req.headers.authorization?.replace('Bearer ', '');
-
-      if (!sessionId) {
-        return res.status(401).json({ error: "Session required. Please create a session first." });
-      }
+      const user = (req as any).user;
 
       if (!productId || !quantity) {
         return res.status(400).json({ error: "Product ID and quantity are required" });
@@ -580,23 +545,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Product not found" });
       }
 
-      const session = await storage.getSession(sessionId);
-      
-      if (!session || session.expiresAt <= new Date()) {
-        return res.status(401).json({ error: "Invalid or expired session. Please create a new session." });
-      }
-
-      let cart;
-      if (session.userId) {
-        cart = await storage.getCartByUserId(session.userId);
-        if (!cart) {
-          cart = await storage.createCart({ userId: session.userId, sessionId: null });
-        }
-      } else {
-        cart = await storage.getCartBySessionId(session.id);
-        if (!cart) {
-          cart = await storage.createCart({ sessionId: session.id, userId: null });
-        }
+      let cart = await storage.getCartByUserId(user.id);
+      if (!cart) {
+        cart = await storage.createCart({ userId: user.id, sessionId: null });
       }
 
       const existingItems = await storage.getCartItems(cart!.id);
@@ -621,10 +572,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/cart/items/:id", async (req, res) => {
+  app.patch("/api/cart/items/:id", requireAuth, async (req, res) => {
     try {
       const { quantity } = req.body;
-      const sessionId = req.headers.authorization?.replace('Bearer ', '');
+      const user = (req as any).user;
       
       if (quantity === undefined) {
         return res.status(400).json({ error: "Quantity is required" });
@@ -634,26 +585,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Quantity must be greater than 0" });
       }
 
-      if (!sessionId) {
-        return res.status(401).json({ error: "Session required" });
-      }
-
-      const session = await storage.getSession(sessionId);
-      if (!session || session.expiresAt <= new Date()) {
-        return res.status(401).json({ error: "Invalid or expired session" });
-      }
-
       const existingItem = await storage.getCartItem(req.params.id);
       if (!existingItem) {
         return res.status(404).json({ error: "Cart item not found" });
       }
 
-      let userCart;
-      if (session.userId) {
-        userCart = await storage.getCartByUserId(session.userId);
-      } else {
-        userCart = await storage.getCartBySessionId(session.id);
-      }
+      const userCart = await storage.getCartByUserId(user.id);
 
       if (!userCart || existingItem.cartId !== userCart.id) {
         return res.status(403).json({ error: "Unauthorized: Cannot modify this cart item" });
@@ -667,30 +604,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/cart/items/:id", async (req, res) => {
+  app.delete("/api/cart/items/:id", requireAuth, async (req, res) => {
     try {
-      const sessionId = req.headers.authorization?.replace('Bearer ', '');
-
-      if (!sessionId) {
-        return res.status(401).json({ error: "Session required" });
-      }
-
-      const session = await storage.getSession(sessionId);
-      if (!session || session.expiresAt <= new Date()) {
-        return res.status(401).json({ error: "Invalid or expired session" });
-      }
+      const user = (req as any).user;
 
       const existingItem = await storage.getCartItem(req.params.id);
       if (!existingItem) {
         return res.status(404).json({ error: "Cart item not found" });
       }
 
-      let userCart;
-      if (session.userId) {
-        userCart = await storage.getCartByUserId(session.userId);
-      } else {
-        userCart = await storage.getCartBySessionId(session.id);
-      }
+      const userCart = await storage.getCartByUserId(user.id);
 
       if (!userCart || existingItem.cartId !== userCart.id) {
         return res.status(403).json({ error: "Unauthorized: Cannot modify this cart item" });
