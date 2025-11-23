@@ -239,7 +239,7 @@ export default function PMDCPartnership() {
               data-testid="img-dr-abdul-in-mine"
             />
             <p className="text-sm text-muted-foreground mt-4 italic text-center">
-              Dr Abdul Rasheed (Founder & CEO) touring the Khewra Salt Mines with international partners
+              Mr. Naeem Malik Director Sales & Marketing (Pakistan) - Dr Abdul PHS touring the Khewra Salt Mines with international partners
             </p>
           </div>
           
