@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { queryClient } from '@/lib/queryClient';
+import { queryClient, apiRequest } from '@/lib/queryClient';
 
 // Types
 export interface Product {
@@ -173,12 +173,10 @@ export const useContentStore = create<ContentStore>((set, get) => ({
   // Product mutations
   addProduct: async (product) => {
     try {
-      const response = await fetch('/api/products', {
+      const response = await apiRequest('/api/products', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(product),
       });
-      if (!response.ok) throw new Error('Failed to add product');
       const newProduct = await response.json();
       set((state) => ({ products: [...state.products, newProduct] }));
       queryClient.invalidateQueries({ queryKey: ['/api/products'] });
@@ -191,12 +189,10 @@ export const useContentStore = create<ContentStore>((set, get) => ({
 
   updateProduct: async (id, product) => {
     try {
-      const response = await fetch(`/api/products/${id}`, {
+      const response = await apiRequest(`/api/products/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(product),
       });
-      if (!response.ok) throw new Error('Failed to update product');
       const updated = await response.json();
       set((state) => ({
         products: state.products.map((p) => (p.id === id ? updated : p)),
@@ -211,8 +207,7 @@ export const useContentStore = create<ContentStore>((set, get) => ({
 
   deleteProduct: async (id) => {
     try {
-      const response = await fetch(`/api/products/${id}`, { method: 'DELETE' });
-      if (!response.ok) throw new Error('Failed to delete product');
+      await apiRequest(`/api/products/${id}`, { method: 'DELETE' });
       set((state) => ({ products: state.products.filter((p) => p.id !== id) }));
       queryClient.invalidateQueries({ queryKey: ['/api/products'] });
     } catch (error) {
@@ -224,12 +219,10 @@ export const useContentStore = create<ContentStore>((set, get) => ({
   // Team mutations
   addTeamMember: async (member) => {
     try {
-      const response = await fetch('/api/team', {
+      const response = await apiRequest('/api/team', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(member),
       });
-      if (!response.ok) throw new Error('Failed to add team member');
       const newMember = await response.json();
       set((state) => ({ teamMembers: [...state.teamMembers, newMember] }));
       queryClient.invalidateQueries({ queryKey: ['/api/team'] });
@@ -242,12 +235,10 @@ export const useContentStore = create<ContentStore>((set, get) => ({
 
   updateTeamMember: async (id, member) => {
     try {
-      const response = await fetch(`/api/team/${id}`, {
+      const response = await apiRequest(`/api/team/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(member),
       });
-      if (!response.ok) throw new Error('Failed to update team member');
       const updated = await response.json();
       set((state) => ({
         teamMembers: state.teamMembers.map((m) => (m.id === id ? updated : m)),
@@ -262,8 +253,7 @@ export const useContentStore = create<ContentStore>((set, get) => ({
 
   deleteTeamMember: async (id) => {
     try {
-      const response = await fetch(`/api/team/${id}`, { method: 'DELETE' });
-      if (!response.ok) throw new Error('Failed to delete team member');
+      await apiRequest(`/api/team/${id}`, { method: 'DELETE' });
       set((state) => ({ teamMembers: state.teamMembers.filter((m) => m.id !== id) }));
       queryClient.invalidateQueries({ queryKey: ['/api/team'] });
     } catch (error) {
@@ -275,12 +265,10 @@ export const useContentStore = create<ContentStore>((set, get) => ({
   // Content mutations
   addContent: async (content) => {
     try {
-      const response = await fetch('/api/content', {
+      const response = await apiRequest('/api/content', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(content),
       });
-      if (!response.ok) throw new Error('Failed to add content');
       const newContent = await response.json();
       set((state) => ({ content: [...state.content, newContent] }));
       queryClient.invalidateQueries({ queryKey: ['/api/content'] });
@@ -293,12 +281,10 @@ export const useContentStore = create<ContentStore>((set, get) => ({
 
   updateContent: async (id, content) => {
     try {
-      const response = await fetch(`/api/content/${id}`, {
+      const response = await apiRequest(`/api/content/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(content),
       });
-      if (!response.ok) throw new Error('Failed to update content');
       const updated = await response.json();
       set((state) => ({
         content: state.content.map((c) => (c.id === id ? updated : c)),
@@ -313,8 +299,7 @@ export const useContentStore = create<ContentStore>((set, get) => ({
 
   deleteContent: async (id) => {
     try {
-      const response = await fetch(`/api/content/${id}`, { method: 'DELETE' });
-      if (!response.ok) throw new Error('Failed to delete content');
+      await apiRequest(`/api/content/${id}`, { method: 'DELETE' });
       set((state) => ({ content: state.content.filter((c) => c.id !== id) }));
       queryClient.invalidateQueries({ queryKey: ['/api/content'] });
     } catch (error) {
@@ -326,12 +311,10 @@ export const useContentStore = create<ContentStore>((set, get) => ({
   // Settings mutations
   updateSetting: async (id, value) => {
     try {
-      const response = await fetch(`/api/settings/${id}`, {
+      const response = await apiRequest(`/api/settings/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ value }),
       });
-      if (!response.ok) throw new Error('Failed to update setting');
       const updated = await response.json();
       set((state) => ({
         settings: state.settings.map((s) => (s.id === id ? updated : s)),
@@ -346,12 +329,10 @@ export const useContentStore = create<ContentStore>((set, get) => ({
 
   addSetting: async (key, value) => {
     try {
-      const response = await fetch('/api/settings', {
+      const response = await apiRequest('/api/settings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key, value }),
       });
-      if (!response.ok) throw new Error('Failed to add setting');
       const newSetting = await response.json();
       set((state) => ({ settings: [...state.settings, newSetting] }));
       queryClient.invalidateQueries({ queryKey: ['/api/settings'] });
