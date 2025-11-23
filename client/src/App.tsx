@@ -8,6 +8,8 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
 
 // Public Pages
 import Home from "@/pages/home";
@@ -17,6 +19,9 @@ import PublicProducts from "@/pages/public-products";
 import Halotherapy from "@/pages/halotherapy";
 import PMDCPartnership from "@/pages/pmdc-partnership";
 import Contact from "@/pages/contact";
+import AuthPage from "@/pages/auth";
+import CartPage from "@/pages/cart";
+import CheckoutPage from "@/pages/checkout";
 
 // Admin Pages
 import Dashboard from "@/pages/dashboard";
@@ -41,6 +46,9 @@ function PublicRouter() {
           <Route path="/halotherapy" component={Halotherapy} />
           <Route path="/pmdc-partnership" component={PMDCPartnership} />
           <Route path="/contact" component={Contact} />
+          <Route path="/auth" component={AuthPage} />
+          <Route path="/cart" component={CartPage} />
+          <Route path="/checkout" component={CheckoutPage} />
           <Route component={NotFound} />
         </Switch>
       </main>
@@ -51,15 +59,17 @@ function PublicRouter() {
 
 function AdminRouter() {
   return (
-    <Switch>
-      <Route path="/admin" component={Dashboard} />
-      <Route path="/admin/products" component={Products} />
-      <Route path="/admin/customers" component={Customers} />
-      <Route path="/admin/orders" component={Orders} />
-      <Route path="/admin/content" component={Content} />
-      <Route path="/admin/settings" component={Settings} />
-      <Route component={NotFound} />
-    </Switch>
+    <ProtectedRoute requireAdmin>
+      <Switch>
+        <Route path="/admin" component={Dashboard} />
+        <Route path="/admin/products" component={Products} />
+        <Route path="/admin/customers" component={Customers} />
+        <Route path="/admin/orders" component={Orders} />
+        <Route path="/admin/content" component={Content} />
+        <Route path="/admin/settings" component={Settings} />
+        <Route component={NotFound} />
+      </Switch>
+    </ProtectedRoute>
   );
 }
 
@@ -74,27 +84,29 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        {isAdmin ? (
-          <SidebarProvider style={sidebarStyle as React.CSSProperties}>
-            <div className="flex h-screen w-full">
-              <AppSidebar />
-              <div className="flex flex-col flex-1 overflow-hidden">
-                <header className="flex items-center justify-between p-4 border-b">
-                  <SidebarTrigger data-testid="button-sidebar-toggle" />
-                  <ThemeToggle />
-                </header>
-                <main className="flex-1 overflow-auto p-6">
-                  <AdminRouter />
-                </main>
+      <AuthProvider>
+        <TooltipProvider>
+          {isAdmin ? (
+            <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+              <div className="flex h-screen w-full">
+                <AppSidebar />
+                <div className="flex flex-col flex-1 overflow-hidden">
+                  <header className="flex items-center justify-between p-4 border-b">
+                    <SidebarTrigger data-testid="button-sidebar-toggle" />
+                    <ThemeToggle />
+                  </header>
+                  <main className="flex-1 overflow-auto p-6">
+                    <AdminRouter />
+                  </main>
+                </div>
               </div>
-            </div>
-          </SidebarProvider>
-        ) : (
-          <PublicRouter />
-        )}
-        <Toaster />
-      </TooltipProvider>
+            </SidebarProvider>
+          ) : (
+            <PublicRouter />
+          )}
+          <Toaster />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

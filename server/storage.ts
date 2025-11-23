@@ -55,6 +55,7 @@ export interface IStorage {
 
   addCartItem(item: InsertCartItem): Promise<CartItem>;
   getCartItems(cartId: string): Promise<CartItem[]>;
+  getCartItem(id: string): Promise<CartItem | undefined>;
   updateCartItem(id: string, quantity: number): Promise<CartItem | undefined>;
   removeCartItem(id: string): Promise<boolean>;
   clearCart(cartId: string): Promise<number>;
@@ -175,6 +176,11 @@ export class DBStorage implements IStorage {
 
   async getCartItems(cartId: string): Promise<CartItem[]> {
     return db.select().from(cartItems).where(eq(cartItems.cartId, cartId));
+  }
+
+  async getCartItem(id: string): Promise<CartItem | undefined> {
+    const result = await db.select().from(cartItems).where(eq(cartItems.id, id));
+    return result[0];
   }
 
   async updateCartItem(id: string, quantity: number): Promise<CartItem | undefined> {

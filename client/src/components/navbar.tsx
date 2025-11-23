@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Menu } from "lucide-react";
+import { Menu, ShoppingCart, User, LogOut } from "lucide-react";
 import { useState } from "react";
 import {
   Sheet,
@@ -9,7 +9,17 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "./theme-toggle";
+import { useAuth } from "@/contexts/AuthContext";
 import logoUrl from "@assets/company logo_1763751578819.jpg";
 
 const navItems = [
@@ -23,8 +33,9 @@ const navItems = [
 ];
 
 export function Navbar() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const [open, setOpen] = useState(false);
+  const { user, logout } = useAuth();
 
   return (
     <nav className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -51,13 +62,58 @@ export function Navbar() {
 
           <div className="hidden md:flex items-center gap-2">
             <ThemeToggle />
-            <Button asChild data-testid="button-admin">
-              <Link href="/admin">Admin</Link>
+            
+            <Button variant="ghost" size="icon" asChild data-testid="button-cart">
+              <Link href="/cart">
+                <ShoppingCart className="h-5 w-5" />
+              </Link>
             </Button>
+
+            {user ? (
+              <>
+                {user.isAdmin && (
+                  <Button variant="outline" asChild data-testid="button-admin">
+                    <Link href="/admin">Admin</Link>
+                  </Button>
+                )}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" data-testid="button-user-menu">
+                      <User className="h-4 w-4 mr-2" />
+                      {user.username}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href="/orders">My Orders</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem 
+                      onClick={() => logout()} 
+                      data-testid="button-logout"
+                    >
+                      <LogOut className="h-4 w-4 mr-2" />
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            ) : (
+              <Button asChild data-testid="button-login">
+                <Link href="/auth">Login</Link>
+              </Button>
+            )}
           </div>
 
           {/* Mobile Navigation */}
           <div className="flex md:hidden items-center gap-2">
+            <Button variant="ghost" size="icon" asChild data-testid="button-cart-mobile">
+              <Link href="/cart">
+                <ShoppingCart className="h-5 w-5" />
+              </Link>
+            </Button>
             <ThemeToggle />
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
@@ -81,9 +137,34 @@ export function Navbar() {
                       <Link href={item.path}>{item.label}</Link>
                     </Button>
                   ))}
-                  <Button asChild onClick={() => setOpen(false)}>
-                    <Link href="/admin">Admin Dashboard</Link>
-                  </Button>
+                  
+                  {user ? (
+                    <>
+                      <Button asChild variant="ghost" className="justify-start" onClick={() => setOpen(false)}>
+                        <Link href="/orders">My Orders</Link>
+                      </Button>
+                      {user.isAdmin && (
+                        <Button asChild variant="outline" onClick={() => setOpen(false)}>
+                          <Link href="/admin">Admin Dashboard</Link>
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        className="justify-start"
+                        onClick={() => {
+                          logout();
+                          setOpen(false);
+                        }}
+                      >
+                        <LogOut className="h-4 w-4 mr-2" />
+                        Logout
+                      </Button>
+                    </>
+                  ) : (
+                    <Button asChild onClick={() => setOpen(false)}>
+                      <Link href="/auth">Login / Register</Link>
+                    </Button>
+                  )}
                 </div>
               </SheetContent>
             </Sheet>

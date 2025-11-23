@@ -38,7 +38,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/products", async (req, res) => {
+  app.post("/api/products", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertProductSchema.parse(req.body);
       const product = await storage.createProduct(validatedData);
@@ -48,7 +48,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/products/:id", async (req, res) => {
+  app.patch("/api/products/:id", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertProductSchema.partial().parse(req.body);
       const product = await storage.updateProduct(req.params.id, validatedData);
@@ -64,7 +64,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/products/:id", async (req, res) => {
+  app.delete("/api/products/:id", requireAdmin, async (req, res) => {
     try {
       const success = await storage.deleteProduct(req.params.id);
       if (!success) {
@@ -98,7 +98,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/customers", async (req, res) => {
+  app.post("/api/customers", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertCustomerSchema.parse(req.body);
       const customer = await storage.createCustomer(validatedData);
@@ -108,7 +108,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/customers/:id", async (req, res) => {
+  app.patch("/api/customers/:id", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertCustomerSchema.partial().parse(req.body);
       const customer = await storage.updateCustomer(req.params.id, validatedData);
@@ -124,7 +124,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/customers/:id", async (req, res) => {
+  app.delete("/api/customers/:id", requireAdmin, async (req, res) => {
     try {
       const success = await storage.deleteCustomer(req.params.id);
       if (!success) {
@@ -137,7 +137,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Orders Routes
-  app.get("/api/orders", async (req, res) => {
+  app.get("/api/orders", requireAdmin, async (req, res) => {
     try {
       const orders = await storage.getAllOrders();
       res.json(orders);
@@ -146,19 +146,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/orders/:id", async (req, res) => {
+  app.get("/api/orders/:id", requireAuth, async (req, res) => {
     try {
+      const user = (req as any).user;
       const order = await storage.getOrder(req.params.id);
+      
       if (!order) {
         return res.status(404).json({ error: "Order not found" });
       }
+
+      if (order.userId !== user.id && !user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
       res.json(order);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch order" });
     }
   });
 
-  app.post("/api/orders", async (req, res) => {
+  app.post("/api/orders", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertOrderSchema.parse(req.body);
       const order = await storage.createOrder(validatedData);
@@ -168,7 +175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/orders/:id", async (req, res) => {
+  app.patch("/api/orders/:id", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertOrderSchema.partial().parse(req.body);
       const order = await storage.updateOrder(req.params.id, validatedData);
@@ -184,7 +191,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/orders/:id", async (req, res) => {
+  app.delete("/api/orders/:id", requireAdmin, async (req, res) => {
     try {
       const success = await storage.deleteOrder(req.params.id);
       if (!success) {
@@ -218,7 +225,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/team", async (req, res) => {
+  app.post("/api/team", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertTeamMemberSchema.parse(req.body);
       const teamMember = await storage.createTeamMember(validatedData);
@@ -228,7 +235,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/team/:id", async (req, res) => {
+  app.patch("/api/team/:id", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertTeamMemberSchema.partial().parse(req.body);
       const teamMember = await storage.updateTeamMember(req.params.id, validatedData);
@@ -244,7 +251,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/team/:id", async (req, res) => {
+  app.delete("/api/team/:id", requireAdmin, async (req, res) => {
     try {
       const success = await storage.deleteTeamMember(req.params.id);
       if (!success) {
@@ -287,7 +294,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/content", async (req, res) => {
+  app.post("/api/content", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertContentSchema.parse(req.body);
       const content = await storage.createContent(validatedData);
@@ -297,7 +304,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/content/:id", async (req, res) => {
+  app.patch("/api/content/:id", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertContentSchema.partial().parse(req.body);
       const content = await storage.updateContent(req.params.id, validatedData);
@@ -313,7 +320,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/content/:id", async (req, res) => {
+  app.delete("/api/content/:id", requireAdmin, async (req, res) => {
     try {
       const success = await storage.deleteContent(req.params.id);
       if (!success) {
@@ -326,7 +333,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Contact Submissions Routes
-  app.get("/api/contact", async (req, res) => {
+  app.get("/api/contact", requireAdmin, async (req, res) => {
     try {
       const submissions = await storage.getAllContactSubmissions();
       res.json(submissions);
@@ -335,7 +342,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/contact/:id", async (req, res) => {
+  app.get("/api/contact/:id", requireAdmin, async (req, res) => {
     try {
       const submission = await storage.getContactSubmission(req.params.id);
       if (!submission) {
@@ -357,7 +364,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/contact/:id", async (req, res) => {
+  app.delete("/api/contact/:id", requireAdmin, async (req, res) => {
     try {
       const success = await storage.deleteContactSubmission(req.params.id);
       if (!success) {
@@ -369,7 +376,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Settings Routes
+  // Settings Routes (public read, admin write)
   app.get("/api/settings", async (req, res) => {
     try {
       const settings = await storage.getAllSettings();
@@ -391,7 +398,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/settings", async (req, res) => {
+  app.post("/api/settings", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertSettingsSchema.parse(req.body);
       const setting = await storage.createOrUpdateSetting(validatedData);
@@ -401,7 +408,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/settings/:key", async (req, res) => {
+  app.delete("/api/settings/:key", requireAdmin, async (req, res) => {
     try {
       const success = await storage.deleteSetting(req.params.key);
       if (!success) {
@@ -504,20 +511,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sessionId = req.headers.authorization?.replace('Bearer ', '');
       
       let cart;
+      let session;
+      
       if (sessionId) {
-        const session = await storage.getSession(sessionId);
+        session = await storage.getSession(sessionId);
         if (session) {
-          cart = await storage.getCartByUserId(session.userId);
+          if (session.userId) {
+            cart = await storage.getCartByUserId(session.userId);
+          } else {
+            const tempCartId = req.headers['x-cart-id'] as string;
+            if (tempCartId) {
+              cart = await storage.getCartBySessionId(tempCartId);
+            }
+          }
         }
       }
 
-      const tempCartId = req.headers['x-cart-id'] as string;
-      if (!cart && tempCartId) {
-        cart = await storage.getCartBySessionId(tempCartId);
-      }
-
       if (!cart) {
-        const newCart = await storage.createCart({ sessionId: tempCartId || null, userId: null });
+        const newTempId = `temp-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+        const newCart = await storage.createCart({ sessionId: newTempId, userId: null });
+        
+        if (!session) {
+          session = await storage.createSession({
+            userId: null,
+            expiresAt: getSessionExpiration(),
+          });
+          res.setHeader('x-session-id', session.id);
+        }
+        
+        res.setHeader('x-cart-id', newTempId);
         return res.json({ cart: newCart, items: [] });
       }
 
@@ -540,6 +562,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { productId, quantity } = req.body;
       const sessionId = req.headers.authorization?.replace('Bearer ', '');
+      const tempCartId = req.headers['x-cart-id'] as string;
 
       if (!productId || !quantity) {
         return res.status(400).json({ error: "Product ID and quantity are required" });
@@ -551,24 +574,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       let cart;
+      let ownedCart = null;
+
       if (sessionId) {
         const session = await storage.getSession(sessionId);
         if (session) {
-          cart = await storage.getCartByUserId(session.userId);
-          if (!cart) {
-            cart = await storage.createCart({ userId: session.userId, sessionId: null });
+          ownedCart = await storage.getCartByUserId(session.userId);
+          if (!ownedCart) {
+            ownedCart = await storage.createCart({ userId: session.userId, sessionId: null });
           }
+          cart = ownedCart;
         }
       }
 
-      const tempCartId = req.headers['x-cart-id'] as string;
       if (!cart && tempCartId) {
-        cart = await storage.getCartBySessionId(tempCartId);
+        const existingGuestCart = await storage.getCartBySessionId(tempCartId);
+        if (existingGuestCart) {
+          cart = existingGuestCart;
+          ownedCart = existingGuestCart;
+        }
       }
 
       if (!cart) {
-        const newTempId = tempCartId || `temp-${Date.now()}`;
+        const newTempId = `temp-${Date.now()}-${Math.random().toString(36).substring(7)}`;
         cart = await storage.createCart({ sessionId: newTempId, userId: null });
+        ownedCart = cart;
+        res.setHeader('x-cart-id', newTempId);
       }
 
       const existingItems = await storage.getCartItems(cart.id);
@@ -596,6 +627,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/cart/items/:id", async (req, res) => {
     try {
       const { quantity } = req.body;
+      const sessionId = req.headers.authorization?.replace('Bearer ', '');
+      const tempCartId = req.headers['x-cart-id'] as string;
       
       if (quantity === undefined) {
         return res.status(400).json({ error: "Quantity is required" });
@@ -605,25 +638,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Quantity must be greater than 0" });
       }
 
-      const item = await storage.updateCartItem(req.params.id, quantity);
-      if (!item) {
+      const existingItem = await storage.getCartItem(req.params.id);
+      if (!existingItem) {
         return res.status(404).json({ error: "Cart item not found" });
       }
 
+      let userCart = null;
+      if (sessionId) {
+        const session = await storage.getSession(sessionId);
+        if (session) {
+          userCart = await storage.getCartByUserId(session.userId);
+        }
+      }
+
+      const guestCart = tempCartId ? await storage.getCartBySessionId(tempCartId) : null;
+
+      if (existingItem.cartId !== userCart?.id && existingItem.cartId !== guestCart?.id) {
+        return res.status(403).json({ error: "Unauthorized: Cannot modify this cart item" });
+      }
+
+      const item = await storage.updateCartItem(req.params.id, quantity);
       res.json(item);
     } catch (error) {
+      console.error("Update cart item error:", error);
       res.status(500).json({ error: "Failed to update cart item" });
     }
   });
 
   app.delete("/api/cart/items/:id", async (req, res) => {
     try {
-      const success = await storage.removeCartItem(req.params.id);
-      if (!success) {
+      const sessionId = req.headers.authorization?.replace('Bearer ', '');
+      const tempCartId = req.headers['x-cart-id'] as string;
+
+      const existingItem = await storage.getCartItem(req.params.id);
+      if (!existingItem) {
         return res.status(404).json({ error: "Cart item not found" });
       }
+
+      let userCart = null;
+      if (sessionId) {
+        const session = await storage.getSession(sessionId);
+        if (session) {
+          userCart = await storage.getCartByUserId(session.userId);
+        }
+      }
+
+      const guestCart = tempCartId ? await storage.getCartBySessionId(tempCartId) : null;
+
+      if (existingItem.cartId !== userCart?.id && existingItem.cartId !== guestCart?.id) {
+        return res.status(403).json({ error: "Unauthorized: Cannot modify this cart item" });
+      }
+
+      const success = await storage.removeCartItem(req.params.id);
       res.status(204).send();
     } catch (error) {
+      console.error("Remove cart item error:", error);
       res.status(500).json({ error: "Failed to remove cart item" });
     }
   });

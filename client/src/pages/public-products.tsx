@@ -1,62 +1,38 @@
+import { useState } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLocation } from 'wouter';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useToast } from '@/hooks/use-toast';
+import { ShoppingCart } from 'lucide-react';
+import { queryClient, apiRequest } from '@/lib/queryClient';
 import saltJarUrl from "@assets/generated_images/himalayan_pink_salt_jar.png";
 import saltLampUrl from "@assets/generated_images/himalayan_salt_lamp_product.png";
 import cookingBlockUrl from "@assets/generated_images/salt_cooking_block_product.png";
 import bathCrystalsUrl from "@assets/generated_images/salt_bath_crystals_product.png";
 import saltCrystalsUrl from "@assets/generated_images/pink_salt_crystals_closeup.png";
 
-const products = [
-  {
-    id: "1",
-    name: "Edible Himalayan Pink Salt",
-    category: "Edible",
-    description: "Pure, unprocessed Himalayan pink salt crystals rich in 84 essential minerals. Perfect for cooking and seasoning.",
-    image: saltJarUrl,
-    features: ["100% Natural", "No Additives", "Rich in Minerals"]
-  },
-  {
-    id: "2",
-    name: "Salt Lamps & Candle Holders",
-    category: "Lighting",
-    description: "Hand-carved Himalayan salt lamps that create a warm, soothing ambiance while naturally purifying the air.",
-    image: saltLampUrl,
-    features: ["Air Purification", "Ambient Lighting", "Handcrafted"]
-  },
-  {
-    id: "3",
-    name: "Salt Cooking Blocks & Serving Slabs",
-    category: "Cooking",
-    description: "Premium cooking blocks for grilling, chilling, and serving. Naturally antimicrobial and imparts subtle flavor.",
-    image: cookingBlockUrl,
-    features: ["Heat Resistant", "Antimicrobial", "Reusable"]
-  },
-  {
-    id: "4",
-    name: "Bath & Spa Products",
-    category: "Wellness",
-    description: "Therapeutic bath salts and spa crystals for relaxation, skin rejuvenation, and mineral therapy.",
-    image: bathCrystalsUrl,
-    features: ["Skin Health", "Relaxation", "Detoxifying"]
-  },
-  {
-    id: "5",
-    name: "Halotherapy Crystals",
-    category: "Wellness",
-    description: "Premium grade salt crystals specifically designed for halotherapy rooms and wellness centers.",
-    image: saltCrystalsUrl,
-    features: ["Medical Grade", "Respiratory Health", "Professional Use"]
-  },
-  {
-    id: "6",
-    name: "Industrial & De-Icing Salt",
-    category: "Industrial",
-    description: "High-quality industrial salt for de-icing, water treatment, and commercial applications.",
-    image: saltJarUrl,
-    features: ["Bulk Supply", "Cost-Effective", "Reliable Quality"]
-  },
-];
+interface Product {
+  id: string;
+  name: string;
+  category: string;
+  description?: string;
+  price: string;
+  stock: number;
+  imageUrl?: string;
+  features?: string[];
+}
+
+const defaultImages: Record<string, string> = {
+  'Edible': saltJarUrl,
+  'Lighting': saltLampUrl,
+  'Cooking': cookingBlockUrl,
+  'Wellness': bathCrystalsUrl,
+  'Halotherapy': saltCrystalsUrl,
+  'Industrial': saltJarUrl,
+};
 
 const services = [
   {
@@ -86,6 +62,56 @@ const services = [
 ];
 
 export default function PublicProducts() {
+  const { sessionId } = useAuth();
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+
+  const { data: products, isLoading } = useQuery<Product[]>({
+    queryKey: ['/api/products'],
+  });
+
+  const addToCartMutation = useMutation({
+    mutationFn: async (productId: string) => {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      
+      if (sessionId) {
+        headers['Authorization'] = `Bearer ${sessionId}`;
+      }
+
+      const tempCartId = localStorage.getItem('tempCartId');
+      if (tempCartId) {
+        headers['x-cart-id'] = tempCartId;
+      }
+
+      const response = await fetch('/api/cart/items', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ productId, quantity: 1 }),
+      });
+
+      if (!response.ok) throw new Error('Failed to add to cart');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
+      toast({
+        title: 'Added to cart',
+        description: 'Product has been added to your cart.',
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Failed to add to cart',
+        description: 'Could not add product to cart. Please try again.',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleAddToCart = (productId: string) => {
+    addToCartMutation.mutate(productId);
+  };
+
   return (
     <div className="space-y-0">
       {/* Hero Section */}
@@ -102,39 +128,75 @@ export default function PublicProducts() {
       <section className="py-20 px-6">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-3xl font-semibold mb-12 text-center">Our Product Range</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {products.map((product) => (
-              <Card key={product.id} className="overflow-hidden" data-testid={`card-product-${product.id}`}>
-                <div className="aspect-square overflow-hidden bg-muted/30">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-full h-full object-cover hover-elevate"
-                  />
-                </div>
-                <CardHeader>
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <CardTitle className="text-xl">{product.name}</CardTitle>
-                    <Badge variant="secondary">{product.category}</Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground">{product.description}</p>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    {product.features.map((feature, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
-                        <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                        <span className="text-sm text-muted-foreground">{feature}</span>
+          
+          {isLoading ? (
+            <div className="text-center py-12">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+              <p className="text-muted-foreground">Loading products...</p>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {products?.map((product) => {
+                const imageUrl = product.imageUrl || defaultImages[product.category] || saltJarUrl;
+                const features = product.features || [];
+                const inStock = product.stock > 0;
+
+                return (
+                  <Card key={product.id} className="overflow-hidden" data-testid={`card-product-${product.id}`}>
+                    <div className="aspect-square overflow-hidden bg-muted/30">
+                      <img
+                        src={imageUrl}
+                        alt={product.name}
+                        className="w-full h-full object-cover hover-elevate"
+                      />
+                    </div>
+                    <CardHeader>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <CardTitle className="text-xl">{product.name}</CardTitle>
+                        <Badge variant="secondary">{product.category}</Badge>
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-                <CardFooter>
-                  <Button className="w-full" data-testid={`button-inquire-${product.id}`}>Inquire Now</Button>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
+                      {product.description && (
+                        <p className="text-sm text-muted-foreground">{product.description}</p>
+                      )}
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {features.length > 0 && (
+                        <div className="space-y-2">
+                          {features.map((feature, idx) => (
+                            <div key={idx} className="flex items-center gap-2">
+                              <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                              <span className="text-sm text-muted-foreground">{feature}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between pt-2">
+                        <div>
+                          <p className="text-2xl font-bold" data-testid={`text-price-${product.id}`}>
+                            ${parseFloat(product.price).toFixed(2)}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {inStock ? `${product.stock} in stock` : 'Out of stock'}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                    <CardFooter>
+                      <Button
+                        className="w-full"
+                        onClick={() => handleAddToCart(product.id)}
+                        disabled={!inStock || addToCartMutation.isPending}
+                        data-testid={`button-add-to-cart-${product.id}`}
+                      >
+                        <ShoppingCart className="h-4 w-4 mr-2" />
+                        {inStock ? 'Add to Cart' : 'Out of Stock'}
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 

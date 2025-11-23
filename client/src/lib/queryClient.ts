@@ -8,14 +8,30 @@ async function throwIfResNotOk(res: Response) {
 }
 
 export async function apiRequest(
-  method: string,
   url: string,
-  data?: unknown | undefined,
+  options?: RequestInit,
 ): Promise<Response> {
+  const headers: Record<string, string> = {
+    ...((options?.headers as Record<string, string>) || {}),
+  };
+
+  if (options?.body && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const sessionId = localStorage.getItem('sessionId');
+  if (sessionId && !headers['Authorization']) {
+    headers['Authorization'] = `Bearer ${sessionId}`;
+  }
+
+  const tempCartId = localStorage.getItem('tempCartId');
+  if (tempCartId && !headers['x-cart-id']) {
+    headers['x-cart-id'] = tempCartId;
+  }
+
   const res = await fetch(url, {
-    method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
+    ...options,
+    headers,
     credentials: "include",
   });
 
