@@ -1,13 +1,15 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useQuery } from "@tanstack/react-query";
-import type { TeamMember } from "@shared/schema";
+import { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useContentStore } from "@/store/contentStore";
 
 export default function Team() {
-  const { data: teamMembers = [], isLoading } = useQuery<TeamMember[]>({
-    queryKey: ["/api/team"],
-  });
+  const { teamMembers, isLoading, fetchTeamMembers } = useContentStore();
+
+  useEffect(() => {
+    fetchTeamMembers();
+  }, [fetchTeamMembers]);
 
   const leadersWithMessages = teamMembers.filter(m => m.message);
   const otherMembers = teamMembers.filter(m => !m.message);

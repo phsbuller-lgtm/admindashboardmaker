@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useState, useEffect } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLocation } from 'wouter';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,22 +8,12 @@ import { Button } from "@/components/ui/button";
 import { useToast } from '@/hooks/use-toast';
 import { ShoppingCart } from 'lucide-react';
 import { queryClient, apiRequest } from '@/lib/queryClient';
+import { useContentStore } from "@/store/contentStore";
 import saltJarUrl from "@assets/generated_images/himalayan_pink_salt_jar.png";
 import saltLampUrl from "@assets/generated_images/himalayan_salt_lamp_product.png";
 import cookingBlockUrl from "@assets/generated_images/salt_cooking_block_product.png";
 import bathCrystalsUrl from "@assets/generated_images/salt_bath_crystals_product.png";
 import saltCrystalsUrl from "@assets/generated_images/pink_salt_crystals_closeup.png";
-
-interface Product {
-  id: string;
-  name: string;
-  category: string;
-  description?: string;
-  price: string;
-  stock: number;
-  imageUrl?: string;
-  features?: string[];
-}
 
 const defaultImages: Record<string, string> = {
   'Edible': saltJarUrl,
@@ -65,10 +55,11 @@ export default function PublicProducts() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { products, isLoading, fetchProducts } = useContentStore();
 
-  const { data: products, isLoading } = useQuery<Product[]>({
-    queryKey: ['/api/products'],
-  });
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
   const addToCartMutation = useMutation({
     mutationFn: async (productId: string) => {
@@ -132,7 +123,9 @@ export default function PublicProducts() {
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {products?.map((product) => {
-                const imageUrl = product.imageUrl || defaultImages[product.category] || saltJarUrl;
+                const imageUrl = product.imageUrl && product.imageUrl.startsWith('http') 
+                  ? product.imageUrl 
+                  : defaultImages[product.category] || saltJarUrl;
                 const features = product.features || [];
                 // Stock is a number from API, ensure it's treated as such
                 const inStock = (product.stock || 0) > 0;

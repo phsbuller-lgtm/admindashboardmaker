@@ -1,7 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useContentStore } from "@/store/contentStore";
 import wellnessImage from "@assets/generated_images/halotherapy_wellness_center_interior.png";
 import saltCrystalsUrl from "@assets/generated_images/pink_salt_crystals_closeup.png";
 import halotherapyRoomImage from "@assets/generated_images/modern_halotherapy_salt_room_interior.png";

@@ -10,6 +10,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { useInitializeStore } from "@/hooks/useInitializeStore";
 
 // Public Pages
 import Home from "@/pages/home";
@@ -78,6 +79,9 @@ function AdminRouter() {
 function App() {
   const [location] = useLocation();
   const isAdmin = location.startsWith("/admin");
+  
+  // Initialize store on app load
+  useInitializeStore();
 
   const sidebarStyle = {
     "--sidebar-width": "16rem",

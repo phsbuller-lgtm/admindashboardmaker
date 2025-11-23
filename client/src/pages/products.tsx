@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
@@ -31,9 +30,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { Product, InsertProduct } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useContentStore } from "@/store/contentStore";
 
 export default function Products() {
   const { toast } = useToast();
@@ -51,47 +50,18 @@ export default function Products() {
     features: []
   });
 
-  const { data: products = [], isLoading } = useQuery<Product[]>({
-    queryKey: ["/api/products"],
-  });
+  const { 
+    products, 
+    isLoading, 
+    fetchProducts, 
+    addProduct, 
+    updateProduct, 
+    deleteProduct 
+  } = useContentStore();
 
-  const createMutation = useMutation({
-    mutationFn: (data: InsertProduct) => apiRequest("/api/products", "POST", data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
-      setIsAddDialogOpen(false);
-      resetForm();
-      toast({ title: "Product created successfully" });
-    },
-    onError: () => {
-      toast({ title: "Failed to create product", variant: "destructive" });
-    },
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<InsertProduct> }) =>
-      apiRequest(`/api/products/${id}`, "PATCH", data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
-      setIsEditDialogOpen(false);
-      resetForm();
-      toast({ title: "Product updated successfully" });
-    },
-    onError: () => {
-      toast({ title: "Failed to update product", variant: "destructive" });
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiRequest(`/api/products/${id}`, "DELETE"),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
-      toast({ title: "Product deleted successfully" });
-    },
-    onError: () => {
-      toast({ title: "Failed to delete product", variant: "destructive" });
-    },
-  });
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
   const resetForm = () => {
     setFormData({
@@ -112,30 +82,71 @@ export default function Products() {
   };
 
   const handleEdit = (product: Product) => {
+    const { id, createdAt, ...rest } = product as any;
     setSelectedProduct(product);
     setFormData({
-      name: product.name,
-      category: product.category,
-      price: product.price,
-      stock: product.stock,
-      description: product.description || "",
-      imageUrl: product.imageUrl || "",
-      features: product.features || []
+      name: rest.name,
+      category: rest.category,
+      price: rest.price,
+      stock: rest.stock,
+      description: rest.description || "",
+      imageUrl: rest.imageUrl || "",
+      features: rest.features || []
     });
     setIsEditDialogOpen(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (confirm("Are you sure you want to delete this product?")) {
-      deleteMutation.mutate(id);
+      try {
+        await deleteProduct(id);
+        toast({ title: "Product deleted successfully" });
+      } catch (error) {
+        toast({
+          title: "Failed to delete product",
+          description: (error as Error).message,
+          variant: "destructive",
+        });
+      }
     }
   };
 
-  const handleSubmit = () => {
-    if (selectedProduct) {
-      updateMutation.mutate({ id: selectedProduct.id, data: formData as InsertProduct });
-    } else {
-      createMutation.mutate(formData as InsertProduct);
+  const handleSubmit = async () => {
+    if (!formData.name || !formData.category || !formData.price || formData.stock === undefined) {
+      toast({
+        title: "Missing fields",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+    try {
+      const dataToSubmit = {
+        name: formData.name,
+        category: formData.category,
+        price: formData.price,
+        stock: formData.stock || 0,
+        description: formData.description || "",
+        imageUrl: formData.imageUrl || "",
+        features: formData.features || [],
+      };
+      
+      if (selectedProduct) {
+        await updateProduct(selectedProduct.id, dataToSubmit as Partial<Product>);
+        toast({ title: "Product updated successfully" });
+      } else {
+        await addProduct(dataToSubmit as Omit<Product, 'id'>);
+        toast({ title: "Product created successfully" });
+      }
+      setIsAddDialogOpen(false);
+      setIsEditDialogOpen(false);
+      resetForm();
+    } catch (error) {
+      toast({
+        title: "Failed to save product",
+        description: (error as Error).message,
+        variant: "destructive",
+      });
     }
   };
 
@@ -349,10 +360,10 @@ export default function Products() {
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={createMutation.isPending || updateMutation.isPending}
+              disabled={isLoading}
               data-testid="button-save-product"
             >
-              {createMutation.isPending || updateMutation.isPending ? "Saving..." : "Save"}
+              {isLoading ? "Saving..." : "Save"}
             </Button>
           </DialogFooter>
         </DialogContent>
