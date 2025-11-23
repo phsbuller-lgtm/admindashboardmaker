@@ -5,7 +5,7 @@ import { useState } from "react";
 import wellnessImage from "@assets/generated_images/halotherapy_wellness_center_interior.png";
 import saltCrystalsUrl from "@assets/generated_images/pink_salt_crystals_closeup.png";
 import halotherapyRoomImage from "@assets/generated_images/modern_halotherapy_salt_room_interior.png";
-import halotherapyBanner from "@assets/generated_images/halotherapy_wellness_center_banner.png";
+import halotherapyBanner from "@assets/generated_images/dramatic_halotherapy_salt_cave_banner.png";
 import video1 from "@assets/1 Khewra Halotherapy Centre_1763868143421.mp4";
 import video2 from "@assets/2_1763868158679.mp4";
 import video3 from "@assets/3_1763868169005.mp4";
@@ -22,7 +22,7 @@ export default function Halotherapy() {
   return (
     <div className="space-y-0">
       {/* Hero Section */}
-      <section className="relative h-[500px] flex items-center justify-center overflow-hidden">
+      <section className="relative h-[600px] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={halotherapyBanner}
@@ -30,11 +30,11 @@ export default function Halotherapy() {
             className="w-full h-full object-cover"
             data-testid="img-hero-banner"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/40" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-black/30" />
         </div>
         <div className="relative z-10 max-w-4xl mx-auto px-6 text-center text-white">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4" data-testid="text-page-title">Halotherapy Wellness Centers</h1>
-          <p className="text-xl md:text-2xl text-gray-200 max-w-3xl mx-auto">
+          <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 drop-shadow-2xl" data-testid="text-page-title">Halotherapy Wellness Centers</h1>
+          <p className="text-xl md:text-2xl lg:text-3xl text-white max-w-3xl mx-auto drop-shadow-lg font-light">
             A Legacy of Healing Through Natural Salt Therapy
           </p>
         </div>
