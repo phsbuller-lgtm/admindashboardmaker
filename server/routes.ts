@@ -1,6 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { hashPassword, comparePasswords, getSessionExpiration, requireAuth, requireAdmin } from "./auth";
+import { stripeService } from "./stripeService";
+import { getStripePublishableKey } from "./stripeClient";
+import { z } from "zod";
 import {
   insertProductSchema,
   insertCustomerSchema,
@@ -406,6 +410,321 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ error: "Failed to delete setting" });
+    }
+  });
+
+  // Authentication Routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const { username, email, password } = req.body;
+      
+      if (!username || !email || !password) {
+        return res.status(400).json({ error: "Username, email, and password are required" });
+      }
+
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(409).json({ error: "Email already registered" });
+      }
+
+      const existingUsername = await storage.getUserByUsername(username);
+      if (existingUsername) {
+        return res.status(409).json({ error: "Username already taken" });
+      }
+
+      const hashedPassword = await hashPassword(password);
+      const user = await storage.createUser({ username, email, password: hashedPassword });
+
+      const session = await storage.createSession({
+        userId: user.id,
+        expiresAt: getSessionExpiration(),
+      });
+
+      res.status(201).json({
+        user: { id: user.id, username: user.username, email: user.email, isAdmin: user.isAdmin },
+        sessionId: session.id,
+      });
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ error: "Failed to register user" });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ error: "Email and password are required" });
+      }
+
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      const passwordValid = await comparePasswords(password, user.password);
+      if (!passwordValid) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      const session = await storage.createSession({
+        userId: user.id,
+        expiresAt: getSessionExpiration(),
+      });
+
+      res.json({
+        user: { id: user.id, username: user.username, email: user.email, isAdmin: user.isAdmin },
+        sessionId: session.id,
+      });
+    } catch (error) {
+      console.error("Login error:", error);
+      res.status(500).json({ error: "Failed to login" });
+    }
+  });
+
+  app.post("/api/auth/logout", requireAuth, async (req, res) => {
+    try {
+      const sessionId = (req as any).sessionId;
+      await storage.deleteSession(sessionId);
+      res.json({ message: "Logged out successfully" });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to logout" });
+    }
+  });
+
+  app.get("/api/auth/me", requireAuth, async (req, res) => {
+    const user = (req as any).user;
+    res.json({ id: user.id, username: user.username, email: user.email, isAdmin: user.isAdmin });
+  });
+
+  // Cart Routes
+  app.get("/api/cart", async (req, res) => {
+    try {
+      const sessionId = req.headers.authorization?.replace('Bearer ', '');
+      
+      let cart;
+      if (sessionId) {
+        const session = await storage.getSession(sessionId);
+        if (session) {
+          cart = await storage.getCartByUserId(session.userId);
+        }
+      }
+
+      const tempCartId = req.headers['x-cart-id'] as string;
+      if (!cart && tempCartId) {
+        cart = await storage.getCartBySessionId(tempCartId);
+      }
+
+      if (!cart) {
+        const newCart = await storage.createCart({ sessionId: tempCartId || null, userId: null });
+        return res.json({ cart: newCart, items: [] });
+      }
+
+      const items = await storage.getCartItems(cart.id);
+      const itemsWithProducts = await Promise.all(
+        items.map(async (item) => {
+          const product = await storage.getProduct(item.productId);
+          return { ...item, product };
+        })
+      );
+
+      res.json({ cart, items: itemsWithProducts });
+    } catch (error) {
+      console.error("Get cart error:", error);
+      res.status(500).json({ error: "Failed to fetch cart" });
+    }
+  });
+
+  app.post("/api/cart/items", async (req, res) => {
+    try {
+      const { productId, quantity } = req.body;
+      const sessionId = req.headers.authorization?.replace('Bearer ', '');
+
+      if (!productId || !quantity) {
+        return res.status(400).json({ error: "Product ID and quantity are required" });
+      }
+
+      const product = await storage.getProduct(productId);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+
+      let cart;
+      if (sessionId) {
+        const session = await storage.getSession(sessionId);
+        if (session) {
+          cart = await storage.getCartByUserId(session.userId);
+          if (!cart) {
+            cart = await storage.createCart({ userId: session.userId, sessionId: null });
+          }
+        }
+      }
+
+      const tempCartId = req.headers['x-cart-id'] as string;
+      if (!cart && tempCartId) {
+        cart = await storage.getCartBySessionId(tempCartId);
+      }
+
+      if (!cart) {
+        const newTempId = tempCartId || `temp-${Date.now()}`;
+        cart = await storage.createCart({ sessionId: newTempId, userId: null });
+      }
+
+      const existingItems = await storage.getCartItems(cart.id);
+      const existingItem = existingItems.find(item => item.productId === productId);
+
+      if (existingItem) {
+        const updated = await storage.updateCartItem(existingItem.id, existingItem.quantity + quantity);
+        return res.json(updated);
+      }
+
+      const item = await storage.addCartItem({
+        cartId: cart.id,
+        productId,
+        quantity,
+        price: product.price,
+      });
+
+      res.status(201).json(item);
+    } catch (error) {
+      console.error("Add to cart error:", error);
+      res.status(500).json({ error: "Failed to add item to cart" });
+    }
+  });
+
+  app.patch("/api/cart/items/:id", async (req, res) => {
+    try {
+      const { quantity } = req.body;
+      
+      if (quantity === undefined) {
+        return res.status(400).json({ error: "Quantity is required" });
+      }
+
+      if (quantity <= 0) {
+        return res.status(400).json({ error: "Quantity must be greater than 0" });
+      }
+
+      const item = await storage.updateCartItem(req.params.id, quantity);
+      if (!item) {
+        return res.status(404).json({ error: "Cart item not found" });
+      }
+
+      res.json(item);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update cart item" });
+    }
+  });
+
+  app.delete("/api/cart/items/:id", async (req, res) => {
+    try {
+      const success = await storage.removeCartItem(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Cart item not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to remove cart item" });
+    }
+  });
+
+  // Checkout & Payment Routes
+  app.post("/api/checkout", requireAuth, async (req, res) => {
+    try {
+      const user = (req as any).user;
+      const { paymentMethod, customerName, customerEmail } = req.body;
+
+      const cart = await storage.getCartByUserId(user.id);
+      if (!cart) {
+        return res.status(400).json({ error: "Cart is empty" });
+      }
+
+      const items = await storage.getCartItems(cart.id);
+      if (items.length === 0) {
+        return res.status(400).json({ error: "Cart is empty" });
+      }
+
+      const total = items.reduce((sum, item) => {
+        return sum + (parseFloat(item.price) * item.quantity);
+      }, 0);
+
+      const productsData = await Promise.all(
+        items.map(async (item) => {
+          const product = await storage.getProduct(item.productId);
+          return {
+            id: product?.id,
+            name: product?.name,
+            quantity: item.quantity,
+            price: item.price,
+          };
+        })
+      );
+
+      const order = await storage.createOrder({
+        userId: user.id,
+        customerName: customerName || user.username,
+        customerEmail: customerEmail || user.email,
+        products: JSON.stringify(productsData),
+        total: total.toFixed(2),
+        paymentMethod: paymentMethod || 'bank_transfer',
+        paymentStatus: 'pending',
+        status: 'pending',
+      });
+
+      await storage.clearCart(cart.id);
+
+      res.status(201).json({ order, message: "Order created successfully" });
+    } catch (error) {
+      console.error("Checkout error:", error);
+      res.status(500).json({ error: "Failed to process checkout" });
+    }
+  });
+
+  app.post("/api/payment/stripe", requireAuth, async (req, res) => {
+    try {
+      const user = (req as any).user;
+      const { orderId } = req.body;
+
+      const order = await storage.getOrder(orderId);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+
+      if (order.userId !== user.id) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      let stripeCustomerId = user.stripeCustomerId;
+      if (!stripeCustomerId) {
+        const customer = await stripeService.createCustomer(user.email, user.username, user.id);
+        stripeCustomerId = customer.id;
+        await storage.updateUserStripeCustomer(user.id, stripeCustomerId);
+      }
+
+      const paymentIntent = await stripeService.createPaymentIntent(
+        parseFloat(order.total),
+        'usd',
+        stripeCustomerId
+      );
+
+      await storage.updateOrder(orderId, {
+        stripePaymentIntentId: paymentIntent.id,
+        paymentMethod: 'stripe',
+      });
+
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error) {
+      console.error("Stripe payment error:", error);
+      res.status(500).json({ error: "Failed to create payment intent" });
+    }
+  });
+
+  app.get("/api/stripe/config", async (req, res) => {
+    try {
+      const publishableKey = await getStripePublishableKey();
+      res.json({ publishableKey });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get Stripe config" });
     }
   });
 

@@ -1,8 +1,14 @@
-import { eq, desc, asc } from "drizzle-orm";
+import { eq, desc, asc, and } from "drizzle-orm";
 import { db } from "./db";
 import {
   type User,
   type InsertUser,
+  type Session,
+  type InsertSession,
+  type Cart,
+  type InsertCart,
+  type CartItem,
+  type InsertCartItem,
   type Product,
   type InsertProduct,
   type Customer,
@@ -18,6 +24,9 @@ import {
   type Settings,
   type InsertSettings,
   users,
+  sessions,
+  carts,
+  cartItems,
   products,
   customers,
   orders,
@@ -30,7 +39,25 @@ import {
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUserStripeCustomer(id: string, stripeCustomerId: string): Promise<User | undefined>;
+
+  createSession(session: InsertSession): Promise<Session>;
+  getSession(id: string): Promise<Session | undefined>;
+  deleteSession(id: string): Promise<boolean>;
+  deleteExpiredSessions(): Promise<number>;
+
+  createCart(cart: InsertCart): Promise<Cart>;
+  getCart(id: string): Promise<Cart | undefined>;
+  getCartByUserId(userId: string): Promise<Cart | undefined>;
+  getCartBySessionId(sessionId: string): Promise<Cart | undefined>;
+
+  addCartItem(item: InsertCartItem): Promise<CartItem>;
+  getCartItems(cartId: string): Promise<CartItem[]>;
+  updateCartItem(id: string, quantity: number): Promise<CartItem | undefined>;
+  removeCartItem(id: string): Promise<boolean>;
+  clearCart(cartId: string): Promise<number>;
 
   getAllProducts(): Promise<Product[]>;
   getProduct(id: string): Promise<Product | undefined>;
@@ -86,9 +113,83 @@ export class DBStorage implements IStorage {
     return result[0];
   }
 
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.email, email));
+    return result[0];
+  }
+
   async createUser(insertUser: InsertUser): Promise<User> {
     const result = await db.insert(users).values(insertUser).returning();
     return result[0];
+  }
+
+  async updateUserStripeCustomer(id: string, stripeCustomerId: string): Promise<User | undefined> {
+    const result = await db.update(users).set({ stripeCustomerId }).where(eq(users.id, id)).returning();
+    return result[0];
+  }
+
+  async createSession(session: InsertSession): Promise<Session> {
+    const result = await db.insert(sessions).values(session).returning();
+    return result[0];
+  }
+
+  async getSession(id: string): Promise<Session | undefined> {
+    const result = await db.select().from(sessions).where(eq(sessions.id, id));
+    return result[0];
+  }
+
+  async deleteSession(id: string): Promise<boolean> {
+    const result = await db.delete(sessions).where(eq(sessions.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async deleteExpiredSessions(): Promise<number> {
+    const result = await db.delete(sessions).where(eq(sessions.expiresAt, new Date())).returning();
+    return result.length;
+  }
+
+  async createCart(cart: InsertCart): Promise<Cart> {
+    const result = await db.insert(carts).values(cart).returning();
+    return result[0];
+  }
+
+  async getCart(id: string): Promise<Cart | undefined> {
+    const result = await db.select().from(carts).where(eq(carts.id, id));
+    return result[0];
+  }
+
+  async getCartByUserId(userId: string): Promise<Cart | undefined> {
+    const result = await db.select().from(carts).where(eq(carts.userId, userId));
+    return result[0];
+  }
+
+  async getCartBySessionId(sessionId: string): Promise<Cart | undefined> {
+    const result = await db.select().from(carts).where(eq(carts.sessionId, sessionId));
+    return result[0];
+  }
+
+  async addCartItem(item: InsertCartItem): Promise<CartItem> {
+    const result = await db.insert(cartItems).values(item).returning();
+    return result[0];
+  }
+
+  async getCartItems(cartId: string): Promise<CartItem[]> {
+    return db.select().from(cartItems).where(eq(cartItems.cartId, cartId));
+  }
+
+  async updateCartItem(id: string, quantity: number): Promise<CartItem | undefined> {
+    const result = await db.update(cartItems).set({ quantity }).where(eq(cartItems.id, id)).returning();
+    return result[0];
+  }
+
+  async removeCartItem(id: string): Promise<boolean> {
+    const result = await db.delete(cartItems).where(eq(cartItems.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async clearCart(cartId: string): Promise<number> {
+    const result = await db.delete(cartItems).where(eq(cartItems.cartId, cartId)).returning();
+    return result.length;
   }
 
   async getAllProducts(): Promise<Product[]> {
