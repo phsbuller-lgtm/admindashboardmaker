@@ -22,6 +22,7 @@ import Contact from "@/pages/contact";
 import AuthPage from "@/pages/auth";
 import CartPage from "@/pages/cart";
 import CheckoutPage from "@/pages/checkout";
+import HeroDemo from "@/pages/hero-demo";
 
 // Admin Pages
 import Dashboard from "@/pages/dashboard";
@@ -46,6 +47,7 @@ function PublicRouter() {
           <Route path="/halotherapy" component={Halotherapy} />
           <Route path="/pmdc-partnership" component={PMDCPartnership} />
           <Route path="/contact" component={Contact} />
+          <Route path="/hero-slider" component={HeroDemo} />
           <Route path="/auth" component={AuthPage} />
           <Route path="/cart" component={CartPage} />
           <Route path="/checkout" component={CheckoutPage} />
