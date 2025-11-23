@@ -55,7 +55,8 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>info@drabdulphs.com</li>
               <li>San Francisco, CA, USA</li>
-              <li>+1 (555) 000-0000</li>
+              <li>USA: +1 925 448 7591</li>
+              <li>Pakistan: +92 334 2228150</li>
             </ul>
           </div>
         </div>

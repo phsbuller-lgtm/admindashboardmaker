@@ -68,8 +68,8 @@ export default function Contact() {
                   <Phone className="h-6 w-6 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Phone</h3>
-                <p className="text-sm text-muted-foreground">USA: +1 (555) 000-0000</p>
-                <p className="text-sm text-muted-foreground">Pakistan: +92 (XXX) XXX-XXXX</p>
+                <p className="text-sm text-muted-foreground">USA: +1 925 448 7591</p>
+                <p className="text-sm text-muted-foreground">Pakistan: +92 334 2228150</p>
               </CardContent>
             </Card>
             <Card>
