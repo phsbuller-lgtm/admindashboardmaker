@@ -49,8 +49,9 @@ export default function Home() {
 
   return (
     <div className="space-y-0">
-      {/* Hero Section - Full-Bleed Video with Animated Stats */}
-      <section className="relative h-[700px] flex items-center justify-center overflow-hidden">
+      {/* HERO SECTION - World-Class Premium Design */}
+      <section className="relative h-screen min-h-[800px] max-h-[900px] flex items-center justify-center overflow-hidden group">
+        {/* Background Video with Advanced Gradients */}
         <div className="absolute inset-0">
           <video
             src={heroVideo}
@@ -61,65 +62,181 @@ export default function Home() {
             className="w-full h-full object-cover"
             data-testid="video-hero"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70" />
+          {/* Multi-layer gradient for premium depth */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/80" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-black/40" />
+          {/* Subtle animated radial overlay */}
+          <div className="absolute inset-0 bg-radial-gradient from-transparent via-transparent to-black/50 opacity-60" />
         </div>
-        
-        {/* Hero Content */}
-        <div className="relative z-10 max-w-6xl mx-auto px-6 text-center text-white">
-          <Badge className="mb-6 bg-white/20 text-white border-white/30 text-base px-4 py-2" data-testid="badge-hero-tagline">
-            Est. 500 Million Years Ago • PMDC Certified
-          </Badge>
-          
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 drop-shadow-2xl leading-tight" data-testid="text-hero-title">
-            Khewra's Ancient Gift<br />to Modern Wellness
-          </h1>
-          
-          <p className="text-xl md:text-2xl lg:text-3xl text-white/90 max-w-4xl mx-auto drop-shadow-lg font-light mb-10">
-            Authentic Himalayan Pink Salt from Pakistan's legendary mines — certified by PMDC, trusted worldwide
-          </p>
 
-          {/* Dual CTAs */}
-          <div className="flex flex-wrap gap-4 justify-center mb-12">
-            <Button asChild size="lg" className="bg-white text-[hsl(24,45%,25%)] text-lg px-8" data-testid="button-b2b-catalog">
-              <Link href="/products">
-                <Download className="mr-2 h-5 w-5" />
-                B2B Wholesale Catalog
+        {/* Hero Content Container with Elegant Spacing */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 py-20 text-center text-white">
+          {/* Premium Badge with Animation */}
+          <div className="mb-8 flex justify-center" data-testid="badge-container">
+            <Badge 
+              className="bg-white/15 text-white border-white/30 text-sm md:text-base px-5 py-2.5 backdrop-blur-xl hover-elevate transition-all duration-500 inline-flex items-center gap-2"
+              data-testid="badge-hero-tagline"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/60"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+              </span>
+              Est. 500 Million Years Ago • PMDC Certified
+            </Badge>
+          </div>
+
+          {/* Main Headline - Sophisticated Typography */}
+          <div className="mb-6 overflow-hidden" data-testid="hero-title-container">
+            <h1 
+              className="text-5xl md:text-7xl lg:text-8xl xl:text-[100px] font-black mb-6 drop-shadow-2xl leading-[1.1] tracking-tight animate-fadeInUp"
+              style={{
+                animation: 'fadeInUp 0.8s ease-out forwards',
+                textShadow: '0 20px 40px rgba(0,0,0,0.8), 0 0 80px rgba(0,0,0,0.4)'
+              }}
+              data-testid="text-hero-title"
+            >
+              Khewra's Ancient Gift<br />
+              <span className="bg-gradient-to-r from-white via-white to-white/80 bg-clip-text text-transparent">
+                to Modern Wellness
+              </span>
+            </h1>
+          </div>
+
+          {/* Professional Tagline */}
+          <div className="mb-12 max-w-3xl mx-auto" data-testid="hero-subtitle-container">
+            <p 
+              className="text-lg md:text-2xl lg:text-3xl text-white/95 font-light leading-relaxed drop-shadow-lg"
+              style={{
+                animation: 'fadeInUp 0.8s ease-out 0.2s forwards',
+                opacity: 0
+              }}
+              data-testid="text-hero-subtitle"
+            >
+              Sourced from Pakistan's legendary 500-million-year-old salt mines • Certified by PMDC • Trusted by wellness leaders worldwide
+            </p>
+          </div>
+
+          {/* Premium CTA Buttons */}
+          <div 
+            className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center mb-16 px-4"
+            style={{
+              animation: 'fadeInUp 0.8s ease-out 0.4s forwards',
+              opacity: 0
+            }}
+            data-testid="cta-buttons-container"
+          >
+            {/* Primary B2B CTA */}
+            <Button 
+              asChild 
+              size="lg" 
+              className="bg-white text-[hsl(24,45%,25%)] text-base md:text-lg px-8 md:px-10 py-6 md:py-7 font-semibold hover:shadow-2xl transition-all duration-300 min-w-max"
+              data-testid="button-b2b-catalog"
+            >
+              <Link href="/products" className="flex items-center justify-center gap-2">
+                <Download className="h-5 w-5" />
+                <span>B2B Wholesale</span>
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="bg-background/20 backdrop-blur-sm text-white border-white/40 text-lg px-8" data-testid="button-shop-now">
-              <Link href="/products">
-                Shop Authentic Salt
-                <ArrowRight className="ml-2 h-5 w-5" />
+
+            {/* Secondary B2C CTA */}
+            <Button 
+              asChild 
+              size="lg" 
+              variant="outline" 
+              className="bg-white/10 backdrop-blur-xl text-white border-white/50 text-base md:text-lg px-8 md:px-10 py-6 md:py-7 font-semibold hover:bg-white/20 hover:border-white/70 transition-all duration-300 min-w-max"
+              data-testid="button-shop-now"
+            >
+              <Link href="/products" className="flex items-center justify-center gap-2">
+                <span>Shop Authentic Salt</span>
+                <ArrowRight className="h-5 w-5" />
               </Link>
             </Button>
           </div>
 
-          {/* Animated Statistics Overlay */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-            {heroStats.map((stat, index) => {
-              const Icon = stat.icon;
-              return (
-                <div 
-                  key={index}
-                  className={`bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 transition-all duration-500 ${
-                    currentStat === index ? 'scale-105 bg-white/20' : ''
-                  }`}
-                  data-testid={`stat-${index}`}
-                >
-                  <Icon className="h-6 w-6 mb-2 mx-auto text-white/80" />
-                  <div className="text-3xl font-bold text-white">{stat.value}</div>
-                  <div className="text-sm text-white/70">{stat.label}</div>
-                </div>
-              );
-            })}
+          {/* Enhanced Statistics Grid */}
+          <div 
+            className="mx-auto max-w-5xl"
+            style={{
+              animation: 'fadeInUp 0.8s ease-out 0.6s forwards',
+              opacity: 0
+            }}
+            data-testid="stats-grid-container"
+          >
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+              {heroStats.map((stat, index) => {
+                const Icon = stat.icon;
+                return (
+                  <div
+                    key={index}
+                    className={`group/stat relative overflow-hidden rounded-xl p-5 md:p-6 border transition-all duration-500 cursor-pointer hover-elevate
+                      ${
+                        currentStat === index
+                          ? 'bg-white/25 border-white/60 scale-105 shadow-2xl'
+                          : 'bg-white/8 border-white/20 hover:bg-white/15'
+                      }
+                    `}
+                    data-testid={`stat-${index}`}
+                  >
+                    {/* Animated background glow */}
+                    <div className="absolute inset-0 opacity-0 group-hover/stat:opacity-100 transition-opacity duration-500" />
+
+                    {/* Content */}
+                    <div className="relative z-10 text-center">
+                      <div className="mb-3 flex justify-center">
+                        <Icon className={`h-7 w-7 transition-all duration-500 ${
+                          currentStat === index ? 'text-white scale-125' : 'text-white/80'
+                        }`} />
+                      </div>
+                      <div className={`text-3xl md:text-4xl font-black mb-2 transition-all duration-500 ${
+                        currentStat === index ? 'text-white' : 'text-white/90'
+                      }`}>
+                        {stat.value}
+                      </div>
+                      <div className={`text-xs md:text-sm font-medium transition-all duration-500 ${
+                        currentStat === index ? 'text-white' : 'text-white/70'
+                      }`}>
+                        {stat.label}
+                      </div>
+                    </div>
+
+                    {/* Subtle border animation */}
+                    {currentStat === index && (
+                      <div className="absolute inset-0 rounded-xl border border-white/30 animate-pulse" />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Scroll Indicator */}
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-            <ChevronDown className="h-8 w-8 text-white/60" />
+          {/* Scroll Indicator - Enhanced */}
+          <div 
+            className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+            data-testid="scroll-indicator"
+          >
+            <span className="text-xs md:text-sm text-white/60 font-medium uppercase tracking-widest">Scroll to explore</span>
+            <div className="animate-bounce">
+              <ChevronDown className="h-6 w-6 md:h-8 md:w-8 text-white/70" />
+            </div>
           </div>
         </div>
+
+        {/* Animated decorative accent line */}
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
       </section>
+
+      <style>{`
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(30px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      `}</style>
 
       {/* Three-Panel Narrative Ribbon: Heritage • Wellness • Partnership */}
       <section className="py-0">
