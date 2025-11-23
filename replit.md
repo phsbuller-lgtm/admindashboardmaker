@@ -14,14 +14,15 @@
 
 ## ✅ COMPLETED FEATURES
 
-### 🌐 PUBLIC WEBSITE (7 Pages)
+### 🌐 PUBLIC WEBSITE (8 Pages)
 1. **Home Page** - Hero section, mission overview, core values, CTAs
 2. **About Page** - Company story, Khewra legacy, why choose us
 3. **Team Page** - 6 leadership profiles with photos and bios
 4. **Products Page** - Complete product catalog with descriptions and images
-5. **Halotherapy Page** - Wellness center info, health benefits, San Francisco location
-6. **Contact Page** - Contact form with real API submission
-7. **Navigation** - Responsive navbar with mobile menu
+5. **Halotherapy Page** - Wellness center info, health benefits, San Francisco location with dramatic multimedia gallery
+6. **PMDC Partnership Page** - Khewra mine heritage, MoU details, authenticity certification, mine tours, 11 authentic photos + video
+7. **Contact Page** - Contact form with real API submission
+8. **Navigation** - Responsive navbar with mobile menu
 
 ### 👨‍💼 ADMIN DASHBOARD (6 Management Sections)
 1. **Dashboard Overview** - Stats, charts, key metrics
