@@ -69,7 +69,7 @@
 ## 🛠️ TECHNICAL SPECIFICATIONS
 - **Frontend**: React 18 + TypeScript
 - **Routing**: Wouter (lightweight routing)
-- **State Management**: TanStack Query v5
+- **State Management**: Zustand + TanStack Query v5 (hybrid approach)
 - **Forms**: React Hook Form + Zod validation
 - **Styling**: Tailwind CSS + shadcn components
 - **Backend**: Express.js + Node.js
@@ -122,22 +122,27 @@
 │   ├── pages/
 │   │   ├── home.tsx (Public)
 │   │   ├── about.tsx (Public)
-│   │   ├── team.tsx (Public - API connected)
-│   │   ├── public-products.tsx (Public)
+│   │   ├── team.tsx (Public - Uses Zustand store)
+│   │   ├── public-products.tsx (Public - Uses Zustand store)
 │   │   ├── halotherapy.tsx (Public)
 │   │   ├── contact.tsx (Public - Form API)
 │   │   ├── dashboard.tsx (Admin)
-│   │   ├── products.tsx (Admin - Full CRUD)
+│   │   ├── products.tsx (Admin - Full CRUD via Zustand)
 │   │   ├── customers.tsx (Admin - Full CRUD)
 │   │   ├── orders.tsx (Admin - Full CRUD)
-│   │   ├── content.tsx (Admin - API connected)
-│   │   └── settings.tsx (Admin - API connected)
+│   │   ├── content.tsx (Admin - Uses Zustand store)
+│   │   └── settings.tsx (Admin - Uses Zustand store)
+│   ├── store/
+│   │   └── contentStore.ts (Zustand store - products, team, content, settings)
+│   ├── hooks/
+│   │   └── useInitializeStore.ts (Initialize Zustand on app mount)
 │   ├── components/
 │   │   ├── navbar.tsx
 │   │   ├── footer.tsx
+│   │   ├── hero-slider.tsx (5-slide auto-rotating hero)
 │   │   ├── app-sidebar.tsx
 │   │   └── ui/ (shadcn components)
-│   └── App.tsx (Main router)
+│   └── App.tsx (Main router + Zustand initialization)
 ├── server/
 │   ├── routes.ts (20+ API endpoints)
 │   ├── storage.ts (Database interface - DBStorage class)
@@ -196,6 +201,32 @@
 - **Admin Dashboard**: All management features working
 - **API**: All endpoints tested and operational
 - **Database**: Pre-seeded with live data
+
+---
+
+## 🔧 RECENT FIXES (November 2025)
+
+### CRUD Functionality & State Management
+**Issue**: Admin CRUD operations were failing with 401 authentication errors and infinite loop causing performance issues.
+
+**Fixes Applied**:
+1. ✅ **Fixed Infinite Loop** - Updated `useInitializeStore` hook to use `useRef` pattern, preventing repeated `fetchAll` calls on every render
+2. ✅ **Fixed Authentication** - Updated all Zustand store mutations (addProduct, updateProduct, deleteProduct, etc.) to use `apiRequest` utility which automatically includes authentication headers
+3. ✅ **Verified Real-time Updates** - E2E testing confirmed all CRUD operations trigger immediate UI updates via Zustand state management
+4. ✅ **Admin Password Reset** - Reset admin user password in database to enable testing
+
+**Technical Details**:
+- Zustand store now uses `apiRequest()` instead of `fetch()` for all mutations (POST, PATCH, DELETE)
+- Each mutation updates local Zustand state AND invalidates React Query cache for seamless UI updates
+- Store initialization happens once on app mount via `useInitializeStore` hook
+- All admin routes properly protected with `requireAdmin` middleware
+
+**Test Results**:
+- ✅ Product Create: POST /api/products returns 201, product appears in UI immediately
+- ✅ Product Update: PATCH /api/products/:id returns 200, UI updates in real-time
+- ✅ Product Delete: DELETE /api/products/:id returns 204, product removed instantly
+- ✅ No more 401 errors on admin operations
+- ✅ No more infinite loop performance issues
 
 ---
 
