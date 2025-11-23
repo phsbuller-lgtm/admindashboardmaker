@@ -32,22 +32,8 @@ export default function CheckoutPage() {
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading} = useQuery({
     queryKey: ['/api/cart'],
-    queryFn: async () => {
-      const headers: Record<string, string> = {};
-      if (sessionId) {
-        headers['Authorization'] = `Bearer ${sessionId}`;
-      }
-      const tempCartId = localStorage.getItem('tempCartId');
-      if (tempCartId) {
-        headers['x-cart-id'] = tempCartId;
-      }
-
-      const response = await fetch('/api/cart', { headers });
-      if (!response.ok) throw new Error('Failed to fetch cart');
-      return response.json();
-    },
     enabled: !!user,
   });
 

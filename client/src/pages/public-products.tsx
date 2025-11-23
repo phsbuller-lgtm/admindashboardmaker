@@ -72,24 +72,10 @@ export default function PublicProducts() {
 
   const addToCartMutation = useMutation({
     mutationFn: async (productId: string) => {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      
-      if (sessionId) {
-        headers['Authorization'] = `Bearer ${sessionId}`;
-      }
-
-      const tempCartId = localStorage.getItem('tempCartId');
-      if (tempCartId) {
-        headers['x-cart-id'] = tempCartId;
-      }
-
-      const response = await fetch('/api/cart/items', {
+      const response = await apiRequest('/api/cart/items', {
         method: 'POST',
-        headers,
         body: JSON.stringify({ productId, quantity: 1 }),
       });
-
-      if (!response.ok) throw new Error('Failed to add to cart');
       return response.json();
     },
     onSuccess: () => {

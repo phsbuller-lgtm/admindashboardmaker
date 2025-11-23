@@ -40,30 +40,13 @@ export default function CartPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['/api/cart'],
-    queryFn: async () => {
-      const headers: Record<string, string> = {};
-      if (sessionId) {
-        headers['Authorization'] = `Bearer ${sessionId}`;
-      }
-      const tempCartId = localStorage.getItem('tempCartId');
-      if (tempCartId) {
-        headers['x-cart-id'] = tempCartId;
-      }
-
-      const response = await fetch('/api/cart', { headers });
-      if (!response.ok) throw new Error('Failed to fetch cart');
-      return response.json();
-    },
   });
 
   useEffect(() => {
     if (data?.cart) {
       setCartId(data.cart.id);
-      if (data.cart.sessionId && !user) {
-        localStorage.setItem('tempCartId', data.cart.sessionId);
-      }
     }
-  }, [data, user]);
+  }, [data]);
 
   const updateItemMutation = useMutation({
     mutationFn: async ({ itemId, quantity }: { itemId: string; quantity: number }) => {
