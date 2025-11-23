@@ -12,8 +12,8 @@ export default function Halotherapy() {
   const [activeVideo, setActiveVideo] = useState(0);
   const videos = [
     { src: video1, title: "Khewra Halotherapy Centre Tour" },
-    { src: video2, title: "Salt Therapy Room Experience" },
-    { src: video3, title: "Wellness Center Facilities" }
+    { src: video2, title: "Wellness Center Facilities" },
+    { src: video3, title: "Salt Therapy Room Experience" }
   ];
 
   return (
