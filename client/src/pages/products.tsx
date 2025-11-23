@@ -82,16 +82,15 @@ export default function Products() {
   };
 
   const handleEdit = (product: Product) => {
-    const { id, createdAt, ...rest } = product as any;
     setSelectedProduct(product);
     setFormData({
-      name: rest.name,
-      category: rest.category,
-      price: rest.price,
-      stock: rest.stock,
-      description: rest.description || "",
-      imageUrl: rest.imageUrl || "",
-      features: rest.features || []
+      name: product.name,
+      category: product.category,
+      price: product.price,
+      stock: product.stock,
+      description: product.description || "",
+      imageUrl: product.imageUrl || "",
+      features: product.features || []
     });
     setIsEditDialogOpen(true);
   };
@@ -126,16 +125,16 @@ export default function Products() {
         category: formData.category,
         price: formData.price,
         stock: formData.stock || 0,
-        description: formData.description || "",
-        imageUrl: formData.imageUrl || "",
-        features: formData.features || [],
+        description: formData.description || undefined,
+        imageUrl: formData.imageUrl || undefined,
+        features: formData.features || undefined,
       };
       
       if (selectedProduct) {
-        await updateProduct(selectedProduct.id, dataToSubmit as Partial<Product>);
+        await updateProduct(selectedProduct.id, dataToSubmit);
         toast({ title: "Product updated successfully" });
       } else {
-        await addProduct(dataToSubmit as Omit<Product, 'id'>);
+        await addProduct(dataToSubmit as any);
         toast({ title: "Product created successfully" });
       }
       setIsAddDialogOpen(false);
