@@ -88,7 +88,7 @@ export default function Home() {
           {/* Main Headline - Sophisticated Typography */}
           <div className="mb-6 overflow-hidden" data-testid="hero-title-container">
             <h1 
-              className="text-5xl md:text-7xl lg:text-8xl xl:text-[100px] font-black mb-6 drop-shadow-2xl leading-[1.1] tracking-tight animate-fadeInUp"
+              className="text-5xl mt-28 md:mt-0 lg:text-7xl  font-black mb-6 drop-shadow-2xl leading-[1.1] tracking-tight animate-fadeInUp"
               style={{
                 animation: 'fadeInUp 0.8s ease-out forwards',
                 textShadow: '0 20px 40px rgba(0,0,0,0.8), 0 0 80px rgba(0,0,0,0.4)'
